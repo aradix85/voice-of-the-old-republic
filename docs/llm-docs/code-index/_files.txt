@@ -426,6 +426,7 @@ patches/Accessibility/room_topology_merge.cpp
 patches/Accessibility/room_topology_shape.cpp
 patches/Accessibility/room_topology_state.cpp
 patches/Accessibility/room_topology_words.cpp
+patches/Accessibility/route_hops.h
 patches/Accessibility/same_name_suffix.cpp
 patches/Accessibility/same_name_suffix.h
 patches/Accessibility/save_crash_guard.cpp

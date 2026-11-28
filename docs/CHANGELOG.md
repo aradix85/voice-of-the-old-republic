@@ -241,6 +241,9 @@ installer, as the pre-release `bridge-latest`.
 - KOTOR 2: the world stays paused while the party screen is open.
 - KOTOR 2: a way out of an area that has no door is an exit again, named
   after where it leads, in the room's exits and in the lists.
+- KOTOR 2: a walk the mod makes in steps no longer gives up five metres
+  short of its target with "way blocked" where the game refuses a step: the
+  step is halved.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1192,6 +1195,15 @@ witnesses are at the declarations.
   on Peragus the room read "Exits: Emergency Hatch South, back", with the way
   down to the mining tunnels eighteen metres further on and unnamed. The
   bound is now the one the string lookup itself uses.
+- A step of the mod's own walk that the game will not start is cut in two
+  instead of being started again unchanged. KOTOR 2 starts no straight walk
+  that ends two rooms on. On Peragus the last step to the lift down to the
+  mining tunnels, 4.7 metres from the corridor through a second room into
+  the lift's, was started three times, never moved, and the walk ended with
+  "Movement cancelled, way blocked" five metres from the transition; a second
+  Enter got through only because an earlier step aside had put the player one
+  room nearer. Measured against the walkmesh: the two starts that failed
+  crossed two room seams, the three that went crossed one or none.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way
