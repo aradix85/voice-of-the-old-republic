@@ -234,11 +234,13 @@ bool GetObjectDisplayNameByHandle(uint32_t handle,
 //   IsUsablePlaceable    CSWSPlaceable.usable @+0x328 OR
 //                        has_inventory @+0x324. Drops scenery placeables.
 //   IsLandmarkWaypoint   CSWSWaypoint.has_map_note @+0x228.
-//   IsTransitionTrigger  CSWSTrigger.transition_destination @+0x30c
+//   IsTransitionTrigger  A way out of the area: the engine shows the
+//                        Transition cursor over it (kTriggerCursorOffset),
+//                        or it has a transition_destination @+0x30c
 //                        (loc-string presence: inline text, or a valid
 //                        TLK strref — the 0xFFFFFFFF sentinel means no
-//                        destination, i.e. trap / banter / script
-//                        trigger, NOT a transition).
+//                        destination). A trap, banter or script trigger
+//                        has neither.
 bool IsUsablePlaceable(void* placeable);
 bool IsLandmarkWaypoint(void* waypoint);
 bool IsTransitionTrigger(void* trigger);
@@ -733,6 +735,14 @@ const size_t kWaypointHasMapNoteOffset     = acc::off::Pick(0x228, 0x268);
 // 0x00620250 assigns "LocalizedName" at +0x268 (0x00620b30) and
 // "TransitionDestination" at +0x34c (0x00620e9e, CExoLocString::operator=).
 const size_t kTriggerTransitionDestOffset  = acc::off::Pick(0x30c, 0x34c);  // CExoLocString
+// CSWSTrigger cursor, a row of cursors.2da (0 None, 1 Transition): what the
+// mouse pointer becomes over the trigger. The trigger load stores the
+// blueprint's "Cursor" byte here (KOTOR 1 0x0058e218, mov [esi+0x2fc], al;
+// KOTOR 2 after the read at 0x00620dec) and then overrides it by "Type": 1
+// for an area transition (KOTOR 2 0x00620ef4, mov byte [eax+0x33c], 1), 0
+// for a trap.
+const size_t  kTriggerCursorOffset         = acc::off::Pick(0x2fc, 0x33c);  // byte
+const uint8_t kCursorTransition            = 1;
 
 // BioWare-authored map-note labels (CSWSWaypoint SIZE=0x240). K2 values from
 // the waypoint save (0x00629040): HasMapNote +0x268, MapNoteEnabled +0x26c,

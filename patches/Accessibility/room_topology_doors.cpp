@@ -112,8 +112,8 @@ void SnapshotDoors(void* area) {
 
 // Fills g_graph.transitions with the walk-through area transitions, each
 // bound to its nearest nav node; BuildForArea has filled the nodes by now.
-// Traps and triggers without a destination fail IsTransitionTrigger: only
-// what the engine would use to leave the area is voiced as an exit.
+// Traps and script triggers fail IsTransitionTrigger: only what the game
+// itself shows as a way out is voiced as an exit.
 void SnapshotTransitionTriggers(void* area) {
     g_graph.transition_count = 0;
     if (!area) return;
@@ -142,8 +142,11 @@ void SnapshotTransitionTriggers(void* area) {
         TransitionRecord& rec = g_graph.transitions[g_graph.transition_count];
         rec.pos         = pos;
         rec.nearestNode = -1;
-        ReadLocString(obj, kTriggerTransitionDestOffset, rec.destName);
-        if (!rec.destName[0]) continue;  // unreadable destination
+        // Named as everywhere else: where it leads, and without a destination
+        // (a scripted way out) its own name.
+        if (!acc::engine::GetObjectBaseName(obj, rec.destName, sizeof(rec.destName))) {
+            continue;
+        }
 
         float bestSq = kTransitionAttachMaxM * kTransitionAttachMaxM;
         for (int i = 0; i < g_graph.node_count; ++i) {

@@ -151,9 +151,10 @@ constexpr int kMaxDoors = 128;
 // named exit of that node's cluster.
 struct TransitionRecord {
     Vector pos;
-    char   destName[64];   // resolved TransitionDestin ("Unknown World -
-                           // temple exterior"); spoken with the
-                           // "<planet> - " prefix stripped
+    char   destName[64];   // GetObjectBaseName: the TransitionDestin
+                           // ("Unknown World - temple exterior", spoken
+                           // with the "<planet> - " prefix stripped), or
+                           // the trigger's own name when it has none
     int    nearestNode;    // -1 when no nav node within attach range
 };
 

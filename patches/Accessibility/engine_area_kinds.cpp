@@ -67,6 +67,21 @@ bool IsLandmarkWaypoint(void* waypoint) {
 bool IsTransitionTrigger(void* trigger) {
     if (!trigger) return false;
     __try {
+        // The engine's own mark: the cursor a sighted player gets over the
+        // trigger. Its load sets the Transition cursor on every trigger of
+        // type 1 (area transition) and keeps the blueprint's on a generic
+        // one, which is how a scripted way out is shown: the loading ramp
+        // of the Ebon Hawk in the Peragus hangar starts a conversation and
+        // has neither a destination nor a linked module. Of the 874 triggers
+        // placed in KOTOR 2's modules (with TSLRCM), 101 are of type 1 and 2
+        // are generic ones with this cursor (106per, 262tel); 3 of the area
+        // transitions have no destination text (233tel, 403dxn, 410dxn).
+        if (*(reinterpret_cast<unsigned char*>(trigger) + kTriggerCursorOffset) ==
+            kCursorTransition) {
+            return true;
+        }
+        // A destination without that cursor: three generic triggers on Nar
+        // Shaddaa (350nar, "tr_sorry") carry one.
         // CSWSTrigger.transition_destination: the +4 slot holds the TLK
         // strref, or the length of an inline text (the dual-slot convention
         // ExtractTextOrStrRef consumes for doors). A trigger with no
