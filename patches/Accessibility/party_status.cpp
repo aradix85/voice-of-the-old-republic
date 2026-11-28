@@ -43,9 +43,12 @@ const size_t kStatsWisModOffset     = acc::off::Kotor1Only(0xf2);   // byte
 // baseOnly), __thiscall, a signed char back. With baseOnly 0 it adds the
 // skill's key ability modifier (Intelligence for Security in KOTOR 2), effects
 // and the skill feats to the rank, the number the game itself rolls with.
+// `versus` is an object pointer, not an id: the game's own callers pass 0
+// (0x0056c754), and the effect bonus sum dereferences anything else. A skill
+// without ranks that cannot be used untrained returns 0 before that sum.
 const uintptr_t kAddrCSWSCreatureStatsGetSkillRank = acc::addr::Kotor2Only(0x006B7BB0);
 typedef char (__thiscall* PFN_GetSkillRank)(void* stats, unsigned char skill,
-                                            uint32_t versus, int baseOnly);
+                                            void* versus, int baseOnly);
 
 constexpr DWORD kLevelCheckPeriodMs = 1000;
 
@@ -87,7 +90,7 @@ bool ReadSecurityK2(void* creature, int& out) {
         void* stats = *reinterpret_cast<void**>(base + kCreatureStatsPointerOffset);
         if (!stats) return false;
         out = reinterpret_cast<PFN_GetSkillRank>(kAddrCSWSCreatureStatsGetSkillRank)(
-            stats, static_cast<unsigned char>(kSkillSecurity), kInvalidObjectId, 0);
+            stats, static_cast<unsigned char>(kSkillSecurity), nullptr, 0);
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;

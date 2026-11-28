@@ -16,9 +16,10 @@
 // pass through the door" with no idea why the door stays shut.
 //
 // BestSecurity feeds the lock detail ("Security 15, best in your party:
-// Trask with 4"). KOTOR 1 only: skill rank + Wisdom modifier read from
+// Trask with 4"). KOTOR 1: skill rank + Wisdom modifier read from
 // CSWSCreatureStats (1.03 address DB), the skill's key ability in
-// skills.2da. Item bonuses are not counted.
+// skills.2da; item bonuses are not counted. KOTOR 2: the engine's own
+// GetSkillRank, the number the game rolls with.
 
 #pragma once
 
@@ -54,12 +55,11 @@ void Tick();
 void TickHealthWarnings(bool inCombat);
 
 // The party member (player included) with the highest Security, name in
-// the game codepage. False when nobody could be read (KOTOR 2, not in the
-// world).
+// the game codepage. False when nobody could be read (not in the world).
 bool BestSecurity(std::string& outName, int& outScore);
 
-// One creature's Security as BestSecurity counts it (KOTOR 1). False when
-// it cannot be read.
+// One creature's Security as BestSecurity counts it. False when it cannot
+// be read.
 bool SecurityOf(void* serverCreature, int& outScore);
 
 }  // namespace acc::party_status
