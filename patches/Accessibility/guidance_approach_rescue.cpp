@@ -22,6 +22,7 @@
 #include "log.h"
 #include "msg_router.h"         // the "Unable to reach target!" rule
 #include "narrated_target.h"
+#include "route_hops.h"
 #include "spatial_wall_surfaces.h"  // FloorSpotNear
 #include "speech.h"
 #include "spectator_scene.h"
@@ -51,7 +52,7 @@ constexpr float kFrontOfTargetM = 1.8f;  // rescue walks stop this far in front
 constexpr DWORD kRefireGuardMs  = 20000; // one talk re-fire per target per 20 s
 
 // Route walk: a hop this long the engine starts where it refuses the whole
-// walk, and a hop that stalls is started again this often.
+// walk, and a hop that stalls is halved this often in a row.
 constexpr float kRouteHopM       = 5.0f;
 constexpr int   kRouteHopRetries = 2;
 
@@ -859,12 +860,22 @@ bool NextRouteHop() {
     return false;
 }
 
+// A hop the engine will not walk is cut in two and the walk goes to its nearer
+// half. KOTOR 2 starts no straight walk that ends two rooms on: on Peragus,
+// to the lift, three starts of 4.7 m from the corridor through a second room
+// into the lift's never moved; from 3.1 m, one room nearer, the walk went.
 bool RetryRouteHop() {
-    if (g_st.routeRetries >= kRouteHopRetries) {
+    Vector pc;
+    if (g_st.routeRetries >= kRouteHopRetries ||
+        !acc::engine::GetPlayerPosition(pc) ||
+        !HalveHop(g_st.route, g_st.routeCount, kRouteMax, g_st.routeAt, pc)) {
         EndRoute("the hop keeps stalling");
         return false;
     }
     ++g_st.routeRetries;
+    acclog::Write("Approach", "route walk: hop %d/%d does not start; halved to "
+        "(%.2f,%.2f) name=[%s]", g_st.routeAt + 1, g_st.routeCount,
+        g_st.route[g_st.routeAt].x, g_st.route[g_st.routeAt].y, g_st.name);
     if (StartRouteHop()) return true;
     EndRoute("the hop would not queue again");
     return false;
