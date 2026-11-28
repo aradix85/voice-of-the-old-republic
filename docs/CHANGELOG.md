@@ -239,6 +239,8 @@ installer, as the pre-release `bridge-latest`.
 - KOTOR 2: F1 help and the tutorial hints name L as the party screen and J as
   the quests, with the message log behind the journal's Messages Log button.
 - KOTOR 2: the world stays paused while the party screen is open.
+- KOTOR 2: a way out of an area that has no door is an exit again, named
+  after where it leads, in the room's exits and in the lists.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1182,6 +1184,14 @@ witnesses are at the declarations.
   Peragus, floor at 9 metres, every wall further than a fifth of the way.
   From inside the medical bay the lab next door read as the place the
   player stood in. The test is flat, as the walks' own wall tests are.
+- Area transitions without a door are found in KOTOR 2. The mod knows such
+  a transition by the string number of its destination and held that number
+  below 65536 wherever the slot before it was filled. KOTOR 1's numbers stay
+  below that; KOTOR 2's do not (Peragus Mining Tunnels is 74183), so every
+  area logged "collected 0 transition triggers". North of the emergency hatch
+  on Peragus the room read "Exits: Emergency Hatch South, back", with the way
+  down to the mining tunnels eighteen metres further on and unnamed. The
+  bound is now the one the string lookup itself uses.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way

@@ -1,4 +1,4 @@
-# engine_area_kinds.cpp (177 lines)
+# engine_area_kinds.cpp (171 lines)
 
 Source: `patches/Accessibility/engine_area_kinds.cpp`
 
@@ -12,8 +12,8 @@ What kind of object this is: a usable placeable, an empty container and its item
 - L58 `bool IsSpentContainer(void* gameObject)`
 - L63 `bool IsLandmarkWaypoint(void* waypoint)`
 - L67 `bool IsTransitionTrigger(void* trigger)`
-- L97 `int GetTriggerGeometry(void* trigger, Vector* out, int maxVerts)`
-- L116 `int GetTriggerCentroid(void* trigger, Vector& out)`
-- L128 `bool GetObjectLocalBoolean(void* gameObject, int index)`
-- L140 `bool TrapDetectedByAnyOf(void* gameObject, const uint32_t* ids, int idCount)`
-- L171 `int GetContainerItemCount(void* gameObject)`
+- L91 `int GetTriggerGeometry(void* trigger, Vector* out, int maxVerts)`
+- L110 `int GetTriggerCentroid(void* trigger, Vector& out)`
+- L122 `bool GetObjectLocalBoolean(void* gameObject, int index)`
+- L134 `bool TrapDetectedByAnyOf(void* gameObject, const uint32_t* ids, int idCount)`
+- L165 `int GetContainerItemCount(void* gameObject)`
