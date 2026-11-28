@@ -1,4 +1,4 @@
-# party_status.cpp (270 lines)
+# party_status.cpp (273 lines)
 
 Source: `patches/Accessibility/party_status.cpp`
 
@@ -6,16 +6,16 @@ Party status — see party_status.h.
 
 ## Declarations (in source order)
 
-- L64 `std::vector<Member> PartyMembers()`
-- L77 `std::string NameOf(void* obj)`
-- L83 `bool ReadSecurityK2(void* creature, int& out)`
-- L97 `bool ReadSecurity(void* creature, int& out)`
-- L121 `bool InWorldAndFree()`
-- L129 `std::string MembersBehind(float beyondM, float* outLeftM)`
-- L148 `std::string HealthLine(bool forKey)`
-- L190 `bool AnyoneDown()`
-- L197 `void PollHotkey()`
-- L206 `void TickHealthWarnings(bool inCombat)`
-- L229 `void Tick()`
-- L251 `bool SecurityOf(void* serverCreature, int& outScore)`
-- L255 `bool BestSecurity(std::string& outName, int& outScore)`
+- L67 `std::vector<Member> PartyMembers()`
+- L80 `std::string NameOf(void* obj)`
+- L86 `bool ReadSecurityK2(void* creature, int& out)`
+- L100 `bool ReadSecurity(void* creature, int& out)`
+- L124 `bool InWorldAndFree()`
+- L132 `std::string MembersBehind(float beyondM, float* outLeftM)`
+- L151 `std::string HealthLine(bool forKey)`
+- L193 `bool AnyoneDown()`
+- L200 `void PollHotkey()`
+- L209 `void TickHealthWarnings(bool inCombat)`
+- L232 `void Tick()`
+- L254 `bool SecurityOf(void* serverCreature, int& outScore)`
+- L258 `bool BestSecurity(std::string& outName, int& outScore)`

@@ -14,15 +14,15 @@ and, once per member each time it becomes true (polled about once a second, held
 
 Without that notice a player can walk into "You must level up before you pass through the door" with no idea why the door stays shut.
 
-BestSecurity feeds the lock detail ("Security 15, best in your party: Trask with 4"). KOTOR 1 only: skill rank + Wisdom modifier read from CSWSCreatureStats (1.03 address DB), the skill's key ability in skills.2da. Item bonuses are not counted.
+BestSecurity feeds the lock detail ("Security 15, best in your party: Trask with 4"). KOTOR 1: skill rank + Wisdom modifier read from CSWSCreatureStats (1.03 address DB), the skill's key ability in skills.2da; item bonuses are not counted. KOTOR 2: the engine's own GetSkillRank, the number the game rolls with.
 
 ## Declarations (in source order)
 
-- L30 `void PollHotkey()`: Ctrl+H (Action::PartyStatusAnnounce).
-- L36 `std::string HealthLine(bool forKey)`: "Korasha 10 of 13; Trask 27 of 36".
-- L39 `bool AnyoneDown()`: True when a party member is at zero hit points or below.
-- L44 `std::string MembersBehind(float beyondM, float* outLeftM = nullptr)`: The companions farther than `beyondM` from the controlled character, by name ("Mission, Zaalbar").
-- L47 `void Tick()`: Once per frame (core_tick): the level-up notice.
-- L54 `void TickHealthWarnings(bool inCombat)`: Once per frame while the combat mode is watched (combat.cpp).
+- L31 `void PollHotkey()`: Ctrl+H (Action::PartyStatusAnnounce).
+- L37 `std::string HealthLine(bool forKey)`: "Korasha 10 of 13; Trask 27 of 36".
+- L40 `bool AnyoneDown()`: True when a party member is at zero hit points or below.
+- L45 `std::string MembersBehind(float beyondM, float* outLeftM = nullptr)`: The companions farther than `beyondM` from the controlled character, by name ("Mission, Zaalbar").
+- L48 `void Tick()`: Once per frame (core_tick): the level-up notice.
+- L55 `void TickHealthWarnings(bool inCombat)`: Once per frame while the combat mode is watched (combat.cpp).
 - L59 `bool BestSecurity(std::string& outName, int& outScore)`: The party member (player included) with the highest Security, name in the game codepage.
-- L63 `bool SecurityOf(void* serverCreature, int& outScore)`: One creature's Security as BestSecurity counts it (KOTOR 1).
+- L63 `bool SecurityOf(void* serverCreature, int& outScore)`: One creature's Security as BestSecurity counts it.

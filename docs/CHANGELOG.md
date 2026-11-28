@@ -231,6 +231,8 @@ installer, as the pre-release `bridge-latest`.
   keys.
 - KOTOR 2: a locked door or container says whether it needs a key, opens only
   through the story, or which Security it takes and who has the most.
+- KOTOR 2: the best Security at a lock counts the companions who have the
+  skill.
 - KOTOR 2: "You are not attacking" is spoken.
 - KOTOR 2: with "Q and E: everything around you", E steps clockwise and Q
   back, as in KOTOR 1.
@@ -1015,6 +1017,12 @@ witnesses are at the declarations.
   GetOpenLockDC (the difficulty term included, -5 on Easy, and a level-scaled
   DC for locks without a fixed one), each member's Security from its
   GetSkillRank. The bridge's per-member Security works there as well.
+- The best Security at a lock counts the companions who have the skill. A
+  lock said "best in your party: Korasha with 0" with Atton at 5 beside her:
+  GetSkillRank takes an object pointer as its second argument and the mod
+  passed an object id, so the call failed for everyone with ranks in the
+  skill and only the untrained, who return before that argument is used, were
+  counted.
 - "You are not attacking. Choose an enemy with Q or E and press R." is spoken.
   Its KOTOR 2 gate dates from before the party combat scan was ported.
 - E steps the all-around ring clockwise and Q back. KOTOR 2's SelectPrev (Q)
