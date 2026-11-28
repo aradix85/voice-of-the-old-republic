@@ -113,6 +113,17 @@ void* GetAreaMap() {
     return ReadPtrOrNull(ServerModule(), kModuleAreaMapOffset);
 }
 
+void* GetModuleArea() {
+    void* module = ServerModule();
+    if (!module) return nullptr;
+    __try {
+        using PFN_CSWSModuleGetArea = void* (__thiscall*)(void* /*module*/);
+        return reinterpret_cast<PFN_CSWSModuleGetArea>(kAddrCSWSModuleGetArea)(module);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return nullptr;
+    }
+}
+
 bool GetCurrentAreaResName(char* outBuf, size_t bufSize) {
     if (!outBuf || bufSize < 2) return false;
     outBuf[0] = '\0';

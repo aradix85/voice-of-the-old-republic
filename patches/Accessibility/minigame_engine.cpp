@@ -12,7 +12,9 @@ namespace acc::minigame {
 using acc::engine::ReadVirtual;
 
 void* ReadAreaMiniGame() {
-    void* serverArea = acc::engine::GetCurrentArea();
+    // The module's area: a minigame can run without a player creature
+    // (KOTOR 2's 107PER), and GetCurrentArea is the player's.
+    void* serverArea = acc::engine::GetModuleArea();
     if (!serverArea) return nullptr;
     return ReadPtrOrNull(acc::engine::GetClientArea(serverArea), kClientAreaMiniGameOffset);
 }

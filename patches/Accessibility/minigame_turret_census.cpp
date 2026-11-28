@@ -134,8 +134,14 @@ int AreaSlotFor(void* obj, uint32_t handle, bool isCreature) {
 // Area-target mode (107PER): hostile creatures and non-plot placeables in the
 // player's area. A creature at hp <= 0 is a corpse — dead, not a target.
 void CensusAreaTargets(Census& c, const Vector& listener) {
-    void* area = acc::engine::GetCurrentArea();
-    if (!area) return;
+    // The module's area, not the player's: this minigame has no player
+    // creature, so GetCurrentArea is null for as long as it runs.
+    void* area = acc::engine::GetModuleArea();
+    if (!area) {
+        acclog::Trace("Turret", "area census: the module has no area");
+        return;
+    }
+    int creatures = 0, placeables = 0, plot = 0, notHostile = 0;
     acc::engine::AreaObjectIterator iter(area);
     void* obj = nullptr;
     while ((obj = iter.Next()) != nullptr) {
@@ -145,8 +151,9 @@ void CensusAreaTargets(Census& c, const Vector& listener) {
         const bool isPlaceable =
             kind == static_cast<int>(acc::engine::GameObjectKind::Placeable);
         if (!isCreature && !isPlaceable) continue;
-        if (acc::engine::IsPlotObject(obj)) continue;
-        if (isCreature && !acc::examine_view::IsHostileCreature(obj)) continue;
+        ++(isCreature ? creatures : placeables);
+        if (acc::engine::IsPlotObject(obj)) { ++plot; continue; }
+        if (isCreature && !acc::examine_view::IsHostileCreature(obj)) { ++notHostile; continue; }
 
         const int slot = AreaSlotFor(obj, acc::engine::GetObjectHandle(obj), isCreature);
         if (slot < 0) continue;
@@ -166,6 +173,9 @@ void CensusAreaTargets(Census& c, const Vector& listener) {
         if (!acc::engine::GetObjectPosition(obj, pos)) continue;
         AddToCensus(c, slot, pos, DistXYZSq(pos, listener), info);
     }
+    acclog::Trace("Turret", "area census: %d creature(s), %d placeable(s); %d plot, "
+                  "%d not hostile, %d target(s)",
+                  creatures, placeables, plot, notHostile, c.count);
 }
 
 // Speak a target that left the field: destroyed, or — an area creature that

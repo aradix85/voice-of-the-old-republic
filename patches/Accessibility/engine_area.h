@@ -55,8 +55,14 @@ enum class GameObjectKind : int {
     Sound        = 16,
 };
 
-// Convenience wrapper around engine_player::GetPlayerArea.
+// Convenience wrapper around engine_player::GetPlayerArea: null while there
+// is no player creature (a load, a turret minigame).
 void* GetCurrentArea();
+
+// The area the game has loaded, asked of the server module (KOTOR loads one
+// area per module). It needs no player creature: KOTOR 2's Peragus hangar
+// turret (107PER) runs without one, and its targets are objects of the area.
+void* GetModuleArea();
 
 // -1 on null / fault. Reads ONE byte — the field is uint8 (max 0x10).
 // Reading 4 bytes works "by luck" for objects whose three trailing
@@ -519,6 +525,12 @@ const uintptr_t kAddrCClientExoAppGetGameObject = acc::addr::Pick(0x005ED580, 0x
 
 // Map + fog-of-war chain.
 const uintptr_t kAddrCServerExoAppGetModule = acc::addr::Pick(0x004AE6B0, 0x0051bd90);
+// CSWSModule::GetArea(this): the module's one loaded area. Both bodies
+// compare the area id at [module+0x40] with a cached id (KOTOR 1 +0x21c,
+// KOTOR 2 +0x23c), look the area up through the server app's
+// GetAreaByGameObjectID when it differs (0x004AE780 / 0x0051C120), cache the
+// pointer one dword on and store 0x7f000000 as the id when there is none.
+const uintptr_t kAddrCSWSModuleGetArea      = acc::addr::Pick(0x004C30F0, 0x00557EF0);
 const size_t    kModuleAreaMapOffset                 = acc::off::Pick(0x218, 0x238);
 // K2 twin 0x005F73F0, decompile-confirmed: the same bit-test body (explored
 // dwords at +0, count +4, res-x +8; grid index -> `1 << (idx & 0x1f)` test),
