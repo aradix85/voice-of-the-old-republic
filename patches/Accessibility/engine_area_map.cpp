@@ -95,33 +95,30 @@ typedef bool  (__thiscall* PFN_CSWSAreaMap_IsWorldPointExplored)(
 typedef double (__thiscall* PFN_CSWSAreaMap_GetMapRotateCCW)(
     void* /*areaMap*/, Vector /*orientation*/);
 
-}  // namespace
-
-void* GetAreaMap() {
+// The loaded CSWSModule, or null.
+void* ServerModule() {
     void* serverApp = GetServerApp();
     if (!serverApp) return nullptr;
     __try {
-        auto fn = reinterpret_cast<PFN_CServerExoApp_GetModule>(
-            kAddrCServerExoAppGetModule);
-        void* module = fn(serverApp);
-        if (!module) return nullptr;
-        return *reinterpret_cast<void**>(
-            reinterpret_cast<unsigned char*>(module) + kModuleAreaMapOffset);
+        return reinterpret_cast<PFN_CServerExoApp_GetModule>(
+            kAddrCServerExoAppGetModule)(serverApp);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return nullptr;
     }
 }
 
+}  // namespace
+
+void* GetAreaMap() {
+    return ReadPtrOrNull(ServerModule(), kModuleAreaMapOffset);
+}
+
 bool GetCurrentAreaResName(char* outBuf, size_t bufSize) {
     if (!outBuf || bufSize < 2) return false;
     outBuf[0] = '\0';
-    void* serverApp = GetServerApp();
-    if (!serverApp) return false;
+    void* module = ServerModule();
+    if (!module) return false;
     __try {
-        auto getMod = reinterpret_cast<PFN_CServerExoApp_GetModule>(
-            kAddrCServerExoAppGetModule);
-        void* module = getMod(serverApp);
-        if (!module) return false;
         // CSWSModule::GetModuleResourceName @0x004c4b80 returns a CExoString by
         // VALUE: hidden out-buffer is the first stack arg, this=module in ECX
         // (verified: it copy-constructs into the out buffer, so a zero-init
