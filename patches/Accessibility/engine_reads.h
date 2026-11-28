@@ -108,6 +108,9 @@ inline float ReadFloatOr0(void* base, size_t offset) {
     return value;
 }
 
+// No strref is larger: both games' TLK tables end well below this.
+constexpr uint32_t kMaxStrRef = 0x100000;
+
 // SEH-wrapped TLK lookup. False on invalid strref, missing TLK pointer,
 // or any fault.
 bool LookupTlk(uint32_t strref, char* outBuf, size_t bufSize);

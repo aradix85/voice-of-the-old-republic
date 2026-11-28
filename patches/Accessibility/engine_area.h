@@ -729,11 +729,9 @@ const size_t kWaypointHasMapNoteOffset     = acc::off::Pick(0x228, 0x268);
 // presence structurally: inline text pointer at +0 (with length at +4),
 // else the +4 slot is the TLK strref, where the GFF sentinel 0xFFFFFFFF
 // means "no destination" (trap / banter / script trigger).
-// CSWSTrigger band took a uniform +0x40 shift on K2 (localized_name
-// 0x228→0x268 witnessed in the trigger load 0x00620250); transition_destination
-// inherits it. DERIVED from the band shift, not directly witnessed — confirm
-// against a K2 trigger-load "TransitionDestination" read before trusting the
-// transition-exit label on K2.
+// CSWSTrigger band took a uniform +0x40 shift on K2: the trigger load
+// 0x00620250 assigns "LocalizedName" at +0x268 (0x00620b30) and
+// "TransitionDestination" at +0x34c (0x00620e9e, CExoLocString::operator=).
 const size_t kTriggerTransitionDestOffset  = acc::off::Pick(0x30c, 0x34c);  // CExoLocString
 
 // BioWare-authored map-note labels (CSWSWaypoint SIZE=0x240). K2 values from

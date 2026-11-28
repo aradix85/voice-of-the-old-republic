@@ -67,28 +67,22 @@ bool IsLandmarkWaypoint(void* waypoint) {
 bool IsTransitionTrigger(void* trigger) {
     if (!trigger) return false;
     __try {
-        // CSWSTrigger.transition_destination: inline text pointer at +0
-        // with length-or-strref at +4 (same dual-slot convention
+        // CSWSTrigger.transition_destination: the +4 slot holds the TLK
+        // strref, or the length of an inline text (the dual-slot convention
         // ExtractTextOrStrRef consumes for doors). A trigger with no
-        // destination has a null text pointer and the GFF "no strref"
-        // sentinel 0xFFFFFFFF in the +4 slot. (Not a Vector test: that
-        // sentinel decodes as NaN, and NaN != 0.0f made every
-        // destination-less trigger a transition.) This mirrors
-        // ExtractTextOrStrRef's resolution order with LookupTlk's strref
-        // bounds, minus the TLK call: it runs per object per tick.
-        unsigned char* p = reinterpret_cast<unsigned char*>(trigger) +
-                           kTriggerTransitionDestOffset;
-        const char* text = *reinterpret_cast<const char**>(p);
-        uint32_t    aux  = *reinterpret_cast<uint32_t*>(p + 4);
-        // Inline text: aux is its length. 0xFFFFFFFF is never a length: it
-        // is the "no strref" sentinel next to a non-null (empty) text slot,
-        // which is what plain script triggers carry (Endar Spire's
-        // "nulltrigger", "Trask on Bridge" and the explosion triggers have
-        // TransitionDestination strref -1 and no LinkedTo).
-        if (text) return aux > 0 && aux <= 0x10000u;
-        // No inline text: aux is the TLK strref (0 / -1 / out-of-range
-        // all mean "no destination", matching LookupTlk).
-        return aux != 0 && aux <= 0x100000u;
+        // destination carries 0 or the GFF "no strref" sentinel 0xFFFFFFFF
+        // there, whatever the +0 slot holds (Endar Spire's "nulltrigger",
+        // "Trask on Bridge" and the explosion triggers). (Not a Vector
+        // test: the sentinel decodes as NaN, and NaN != 0.0f made every
+        // destination-less trigger a transition.) One bound for both
+        // readings, LookupTlk's: a tighter one for a non-null +0 slot
+        // (65536) held in KOTOR 1, whose strrefs stay below it, and hid
+        // every KOTOR 2 transition (Peragus Mining Tunnels is 74183). No
+        // TLK call: this runs per object per tick.
+        const uint32_t aux = *reinterpret_cast<uint32_t*>(
+            reinterpret_cast<unsigned char*>(trigger) +
+            kTriggerTransitionDestOffset + 4);
+        return aux != 0 && aux <= kMaxStrRef;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }

@@ -182,7 +182,7 @@ bool TryReadFloat(void* base, size_t offset, float* out) {
 // guarded and implausible strrefs are rejected before it.
 bool LookupTlk(uint32_t strref, char* outBuf, size_t bufSize) {
     if (strref == 0 || strref == kNoStrref) return false;
-    if (strref > 0x100000) return false;  // KOTOR's TLK is well below this
+    if (strref > kMaxStrRef) return false;
 
     void* tlk = *reinterpret_cast<void**>(kAddrTlkTablePtr);
     if (!tlk) return false;
