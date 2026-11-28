@@ -243,6 +243,8 @@ installer, as the pre-release `bridge-latest`.
 - KOTOR 2: the world stays paused while the party screen is open.
 - KOTOR 2: a way out of an area that has no door is an exit again, named
   after where it leads, in the room's exits and in the lists.
+- A way out that the game shows only by its cursor is an exit too, such as
+  the loading ramp of the Ebon Hawk in the Peragus hangar.
 - KOTOR 2: a walk the mod makes in steps no longer gives up five metres
   short of its target with "way blocked" where the game refuses a step: the
   step is halved.
@@ -1203,6 +1205,16 @@ witnesses are at the declarations.
   on Peragus the room read "Exits: Emergency Hatch South, back", with the way
   down to the mining tunnels eighteen metres further on and unnamed. The
   bound is now the one the string lookup itself uses.
+- A way out that the game shows only by its cursor is an exit: in the room's
+  exits, in the lists and for Enter. The loading ramp of the Ebon Hawk in the
+  Peragus hangar is a script trigger that starts a conversation. It has no
+  destination text and leads to no area by itself, so nothing named it; a
+  sighted player sees the ship and gets the transition cursor over the ramp.
+  The mod now reads that cursor, the engine's own mark, which the engine also
+  sets on every area transition. KOTOR 2 has two such scripted ways out
+  (modules 106per and 262tel) and three area transitions without a
+  destination text (233tel, 403dxn, 410dxn), which are exits now as well.
+  Without a destination the exit carries the trigger's own name.
 - A step of the mod's own walk that the game will not start is cut in two
   instead of being started again unchanged. KOTOR 2 starts no straight walk
   that ends two rooms on. On Peragus the last step to the lift down to the
