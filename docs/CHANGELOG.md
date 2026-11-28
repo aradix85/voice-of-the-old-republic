@@ -257,6 +257,8 @@ installer, as the pre-release `bridge-latest`.
   carries an acting direction in braces.
 - KOTOR 2: the save list names a save's area instead of its module code.
 - KOTOR 2: the turret's "fire now" cue can be heard.
+- KOTOR 2: the turret in the Peragus hangar finds the troopers and barrels to
+  shoot at.
 - KOTOR 2: after a key is rebound in the game's Key Mapping screen, the mod's
   modified hotkeys follow the new key.
 - KOTOR 2: the death screen and a second kind of message box are read out,
@@ -1063,6 +1065,13 @@ witnesses are at the declarations.
 - The turret's "fire now" cue plays the astromech hit c_drdastro_hit2 as the
   installer now ships it (Override\acc_fire.wav); KOTOR 2 keeps the vanilla
   one only in streamsounds.
+- The turret in the Peragus hangar finds its targets. That minigame runs
+  without a player creature, and the mod asked for the area through the
+  player: no area, so Q and E said "No targets." while troopers ran past and
+  the aim assist had nothing to follow. The turret now asks the game's module
+  for its area, and so does the check that a minigame is running. The log
+  counts what the census saw ("area census: 5 creature(s), 14
+  placeable(s); ...").
 - After a rebind in the game's Key Mapping screen the quick-action key pairs
   are read again: KOTOR 2 writes the new bind to swkotor2.ini at once, and
   the pairs come from there. The mod's own key configurator reads them anew

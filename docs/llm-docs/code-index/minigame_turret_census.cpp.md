@@ -1,4 +1,4 @@
-# minigame_turret_census.cpp (337 lines)
+# minigame_turret_census.cpp (347 lines)
 
 Source: `patches/Accessibility/minigame_turret_census.cpp`
 
@@ -12,7 +12,7 @@ Which targets are there: the census of fighters and area targets with their numb
 - L74 `void CensusFighters(Census& c, const Vector& listener)`: Minigame fighters: every MGO slot that resolves AsEnemy.
 - L110 `int AreaSlotFor(void* obj, uint32_t handle, bool isCreature)`: The pseudo-slot of an area target, assigned on first sight with the engine's name as its noun and a number counted per noun ("Explosive barrel 3", "Sith trooper 7").
 - L136 `void CensusAreaTargets(Census& c, const Vector& listener)`: Area-target mode (107PER): hostile creatures and non-plot placeables in the player's area.
-- L174 `void AnnounceTargetGone(int slot, bool diedOnScreen)`: Speak a target that left the field: destroyed, or — an area creature that vanished while alive (107PER's troopers are removed when they reach the ship) — got away.
-- L199 `int CensusIndexOf(const int occSlot[], int occCount, int slot)`: Find a slot's index in the (nearest-first) census, or -1.
-- L206 `int NumberForSlot(int slot)`: Stable "Fighter N" number for an MGO slot, assigned on first request and fixed for the round (see State::slot_number).
-- L214 `void TickFighterCues()`
+- L184 `void AnnounceTargetGone(int slot, bool diedOnScreen)`: Speak a target that left the field: destroyed, or — an area creature that vanished while alive (107PER's troopers are removed when they reach the ship) — got away.
+- L209 `int CensusIndexOf(const int occSlot[], int occCount, int slot)`: Find a slot's index in the (nearest-first) census, or -1.
+- L216 `int NumberForSlot(int slot)`: Stable "Fighter N" number for an MGO slot, assigned on first request and fixed for the round (see State::slot_number).
+- L224 `void TickFighterCues()`

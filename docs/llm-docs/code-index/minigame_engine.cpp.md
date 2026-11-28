@@ -1,4 +1,4 @@
-# minigame_engine.cpp (113 lines)
+# minigame_engine.cpp (115 lines)
 
 Source: `patches/Accessibility/minigame_engine.cpp`
 
@@ -9,11 +9,11 @@ Both the swoop bike and the turret gun are a CSWMiniPlayer (extends CSWTrackFoll
 ## Declarations (in source order)
 
 - L14 `void* ReadAreaMiniGame()`
-- L20 `LatchStep TickLatch(Latch& latch, uint32_t type, const char* logTag)`
-- L36 `void* ResolveMgoArray()`
-- L40 `void* ReadFollowerModelGob(void* follower)`
-- L46 `bool ReadFollowerPosition(void* follower, Vector& out)`
-- L62 `bool ReadGobBoundingBox(void* gob, Vector& mn, Vector& mx)`
-- L78 `bool ReadGobPartBoundingBox(void* gob, const char* partName, Vector& mn, Vector& mx)`
-- L104 `bool ReadOffsetVector(void* player, Vector& out)`
-- L108 `void WriteOffsetVector(void* player, const Vector& v)`
+- L22 `LatchStep TickLatch(Latch& latch, uint32_t type, const char* logTag)`
+- L38 `void* ResolveMgoArray()`
+- L42 `void* ReadFollowerModelGob(void* follower)`
+- L48 `bool ReadFollowerPosition(void* follower, Vector& out)`
+- L64 `bool ReadGobBoundingBox(void* gob, Vector& mn, Vector& mx)`
+- L80 `bool ReadGobPartBoundingBox(void* gob, const char* partName, Vector& mn, Vector& mx)`
+- L106 `bool ReadOffsetVector(void* player, Vector& out)`
+- L110 `void WriteOffsetVector(void* player, const Vector& v)`
