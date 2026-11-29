@@ -1,4 +1,4 @@
-# guidance_approach_internal.h (199 lines)
+# guidance_approach_internal.h (202 lines)
 
 Source: `patches/Accessibility/guidance_approach_internal.h`
 
@@ -28,11 +28,12 @@ Internal to the guidance_approach module (guidance_approach*.cpp); no other file
 - L167 `void ForgetTurnbackResume()`: Drops the target kept by LearnTurnback.
 - L170 `void TickTurnbackResume()`: With no approach in flight: once the message has closed and the party has been put back, repeats the Enter that was turned back.
 - L177 `bool ResumeAfterNoticeOnTheWay()`: A bark surfaced while the walk was not yet at its target: a notice on the way (KOTOR 2's "This is the Garage."), which ends the walk in the engine.
-- L180 `bool NextRouteHop()`: The hop was reached: starts the next one.
-- L183 `bool RetryRouteHop()`: A hop stalled short of its point: starts it again, twice at most.
-- L189 `bool TryRegionWalk()`: The last rung before "way blocked": the engine does not walk it, but the region graph may know a way.
-- L190 `void OnBlocked(DWORD stalledMs)`
-- L193 `void TellWhoStayedBehind()`: A walk arrived: names the companions that are far behind (guidance_approach_gather.cpp).
-- L196 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`: The approach ended at the target without its act: says "A closed Door stands by it." when a closed door is on the line from `from` to the target.
+- L180 `bool RouteHopDone(const Vector& pos, float nearM)`: The walk is done with the hop it is on, standing at `pos` within `nearM` of its point (route_hops.h: HopDone, against the area's walls).
+- L183 `bool NextRouteHop()`: The hop was reached: starts the next one.
+- L186 `bool RetryRouteHop()`: A hop stalled short of its point: starts it again, twice at most.
+- L192 `bool TryRegionWalk()`: The last rung before "way blocked": the engine does not walk it, but the region graph may know a way.
+- L193 `void OnBlocked(DWORD stalledMs)`
+- L196 `void TellWhoStayedBehind()`: A walk arrived: names the companions that are far behind (guidance_approach_gather.cpp).
+- L199 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`: The approach ended at the target without its act: says "A closed Door stands by it." when a closed door is on the line from `from` to the target.
 
 Also 4 constants or variables at namespace scope.

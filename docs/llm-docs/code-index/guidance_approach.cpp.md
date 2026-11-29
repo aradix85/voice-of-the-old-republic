@@ -1,4 +1,4 @@
-# guidance_approach.cpp (401 lines)
+# guidance_approach.cpp (400 lines)
 
 Source: `patches/Accessibility/guidance_approach.cpp`
 
@@ -14,9 +14,9 @@ The unified walk-to-act approach tracker: arming it, the per-tick verdict (a con
 - L88 `void ReleaseApproach()`
 - L98 `void ArmApproach(const ApproachArm& arm)`
 - L150 `void TickApproach()`
-- L364 `bool IsApproachInFlight()`
-- L368 `void CancelApproach()`
-- L372 `ApproachOutcome LastApproachOutcome(uint32_t* serial)`
-- L377 `void* ApproachTarget()`
-- L381 `bool IsAnyModApproachInFlight()`
-- L385 `bool CancelByMovement()`
+- L363 `bool IsApproachInFlight()`
+- L367 `void CancelApproach()`
+- L371 `ApproachOutcome LastApproachOutcome(uint32_t* serial)`
+- L376 `void* ApproachTarget()`
+- L380 `bool IsAnyModApproachInFlight()`
+- L384 `bool CancelByMovement()`
