@@ -5,6 +5,7 @@
 
 #include "room_topology_internal.h"
 
+#include "door_nodes.h"             // DoorOnSegment
 #include "engine_reads.h"           // ExtractTextOrStrRef
 #include "log.h"
 #include "spatial_wall_surfaces.h"  // GetCachedWalls
@@ -173,48 +174,11 @@ void SnapshotTransitionTriggers(void* area) {
                   g_graph.transition_count == 1 ? "" : "s");
 }
 
-// The first door on segment AB, or -1: its projection falls on the segment
-// and it lies within kMaxPerpM of it. Horizontal only, like the engine's
-// path solving.
-//
-//   - kMaxPerpM 1.5 m: a door panel is about 2 m wide. This leaves room for
-//     nav points that hug the frame without admitting a door in the next
-//     room 4 m away.
-//   - kEndpointSlackM 1.0 m: level designers often put a door's centre a
-//     metre past the nav point that flanks it.
-//
-// An edge crosses one door at most in practice, so the first hit is taken.
-//
-// outBeside (may be null): the door was found in the endpoint slack, at
-// least kBesideMinM past an end of the segment. Such a segment stops in
-// front of the door; what joins its two ends is not that door. Nearer than
-// that, the end is a nav point standing in the doorway itself, which is on
-// neither side: that segment counts as going through. Of the 168 doors in a
-// week of logs, 157 had only segments through them.
+// The first door on segment AB (acc::guidance::DoorOnSegment), or -1. An
+// edge crosses one door at most in practice, so the first hit is taken.
 int FindDoorOnEdge(const Vector& a, const Vector& b, bool* outBeside) {
-    constexpr float kMaxPerpM       = 1.5f;
-    constexpr float kEndpointSlackM = 1.0f;
-    constexpr float kBesideMinM     = 0.3f;
-
-    const float abx = b.x - a.x;
-    const float aby = b.y - a.y;
-    const float abLenSq = abx * abx + aby * aby;
-    if (abLenSq < 0.04f) return -1;  // shorter than 0.2 m
-    const float slackT    = kEndpointSlackM / std::sqrt(abLenSq);
-    const float maxPerpSq = kMaxPerpM * kMaxPerpM;
-
     for (int i = 0; i < g_graph.door_count; ++i) {
-        const Vector& d = g_graph.doors[i].pos;
-        const float t = ((d.x - a.x) * abx + (d.y - a.y) * aby) / abLenSq;
-        if (t < -slackT || t > 1.0f + slackT) continue;
-        const float dxC = d.x - (a.x + t * abx);
-        const float dyC = d.y - (a.y + t * aby);
-        if (dxC * dxC + dyC * dyC > maxPerpSq) continue;
-        if (outBeside) {
-            const float pastEnd = (t < 0.0f ? -t : t - 1.0f) * std::sqrt(abLenSq);
-            *outBeside = pastEnd >= kBesideMinM;
-        }
-        return i;
+        if (acc::guidance::DoorOnSegment(a, b, g_graph.doors[i].pos, outBeside)) return i;
     }
     return -1;
 }

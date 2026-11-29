@@ -16,6 +16,7 @@
 
 #include "log.h"
 #include "spatial_wall_surfaces.h"  // GetCachedWalls — seam-filtered perimeter cache
+#include "walk_graph.h"
 
 namespace acc::room_topology {
 
@@ -169,31 +170,30 @@ void BuildForArea(void* area) {
     // use/talk approach, map pins, companions) all read one linked network.
     // No-op for intact graphs (every K1 area). Needs the wall cache of THIS
     // area for the link test (the previous area's walls would pass links
-    // through this one's); while it's missing on a split graph, wait —
-    // building now would bake the split into this area's labels for the
-    // whole visit.
+    // through this one's), and so do the nodes behind doors (walk_graph.h).
+    // While it is missing, wait: building now would bake the split, and the
+    // rooms without a path point, into this area's labels for the whole visit.
     const acc::engine::WallEdge* bw = nullptr;
     int bwCount = 0;
     if (acc::spatial::wall_surfaces::CachedArea() != area ||
         !acc::spatial::wall_surfaces::GetCachedWalls(bw, bwCount)) {
         bw = nullptr;
         bwCount = 0;
-    }
-    if (acc::engine::navgraph::EnsureAreaIslandsBridged(area, bw, bwCount) ==
-            acc::engine::navgraph::BridgeWrite::NoWalls &&
-        g_navgraph_retry.wall_wait_ticks < kNavGraphRetryCapTicks) {
-        if (g_navgraph_retry.wall_wait_ticks++ == 0) {
-            acclog::Write("WallTopo", "BuildForArea: split nav graph, wall cache "
-                          "not ready — waiting to link islands (areaPtr=%p)", area);
+        if (g_navgraph_retry.wall_wait_ticks < kNavGraphRetryCapTicks) {
+            if (g_navgraph_retry.wall_wait_ticks++ == 0) {
+                acclog::Write("WallTopo", "BuildForArea: wall cache not ready — "
+                              "waiting for it (areaPtr=%p)", area);
+            }
+            return;
         }
-        return;
     }
+    acc::engine::navgraph::EnsureAreaIslandsBridged(area, bw, bwCount);
 
     Reset();
     g_graph.area_owner = area;
 
     acc::engine::navgraph::NavGraphSnapshot g;
-    if (!acc::engine::navgraph::SnapshotNavGraph(area, g)) {
+    if (!acc::guidance::SnapshotWalkGraph(area, g)) {
         // Log the first miss so an unreadable graph is still visible in the
         // log immediately, then stay quiet until we give up. Logging all 120
         // adds nothing — they are identical by construction.

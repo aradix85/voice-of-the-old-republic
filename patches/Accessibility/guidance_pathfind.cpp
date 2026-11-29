@@ -11,6 +11,7 @@
 #include "log.h"
 #include "spatial_wall_surfaces.h"    // GetCachedWalls
 #include "turnback_zones.h"
+#include "walk_graph.h"
 
 namespace acc::guidance {
 
@@ -142,23 +143,6 @@ bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls,
         /*ignoreZ=*/true);
 }
 
-// The walls a floor search steers by (the zones' outlines among them).
-struct WallSet {
-    const acc::engine::WallEdge* walls;
-    int                          count;
-};
-
-bool FloorUnder(const Vector& p, void* /*ctx*/) {
-    return acc::spatial::wall_surfaces::OverWalkableFloor(p);
-}
-
-bool NoWallBetween(const Vector& a, const Vector& b, void* ctx) {
-    const WallSet* set = static_cast<const WallSet*>(ctx);
-    Vector hit{};
-    return !acc::engine::SegmentCrossesWalkmesh(set->walls, set->count, a, b, hit,
-                                                /*ignoreZ=*/true);
-}
-
 // Replaces each leg of the way from `start` through `waypoints` that crosses
 // a wall by a way over the floor, where there is one. The nav graph knows the
 // long way; its ends (from the player to the first node, from the last node
@@ -167,14 +151,14 @@ bool NoWallBetween(const Vector& a, const Vector& b, void* ctx) {
 // where three boarders are put down. Returns how many legs still cross a wall.
 int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints,
                      const acc::engine::WallEdge* walls, int wallCount) {
-    WallSet set{walls, wallCount};
-    const FloorQuery query{FloorUnder, NoWallBetween, &set};
+    WallSet set{walls, wallCount};   // the zones' outlines among them
+    const FloorQuery query = FloorQueryOver(set);
     std::vector<Vector> out;
     out.reserve(waypoints.size());
     int blocked = 0;
     Vector from = start;
     for (const Vector& to : waypoints) {
-        if (NoWallBetween(from, to, &set)) {
+        if (query.clear(from, to, query.ctx)) {
             out.push_back(to);
             from = to;
             continue;
@@ -243,7 +227,7 @@ bool ComputePath(void* area,
     }
 
     acc::engine::navgraph::NavGraphSnapshot graph;
-    if (!acc::engine::navgraph::SnapshotNavGraph(area, graph)) {
+    if (!SnapshotWalkGraph(area, graph)) {
         acclog::Write("Pathfind", "ComputePath: nav graph empty / unreadable");
         return false;
     }

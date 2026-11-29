@@ -27,20 +27,6 @@ constexpr float kMaxSideM = 40.0f;
 // An end hangs on the grid cells this near to it.
 constexpr float kAttachM = 1.0f;
 
-// Floor under the spot and all round it at shoulder width, with no wall in
-// between.
-bool Standable(const FloorQuery& q, const Vector& p) {
-    static const float kRing[8][2] = {{1.0f, 0.0f},  {0.707f, 0.707f},  {0.0f, 1.0f},
-                                      {-0.707f, 0.707f}, {-1.0f, 0.0f}, {-0.707f, -0.707f},
-                                      {0.0f, -1.0f}, {0.707f, -0.707f}};
-    if (!q.floor(p, q.ctx)) return false;
-    for (const auto& d : kRing) {
-        const Vector at{p.x + d[0] * kShoulderM, p.y + d[1] * kShoulderM, p.z};
-        if (!q.floor(at, q.ctx) || !q.clear(p, at, q.ctx)) return false;
-    }
-    return true;
-}
-
 // No wall on the line from a to b, nor at shoulder width on either side.
 bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b) {
     const float len = DistXY(a, b);
@@ -53,6 +39,18 @@ bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b) {
 }
 
 }  // namespace
+
+bool Standable(const FloorQuery& q, const Vector& p) {
+    static const float kRing[8][2] = {{1.0f, 0.0f},  {0.707f, 0.707f},  {0.0f, 1.0f},
+                                      {-0.707f, 0.707f}, {-1.0f, 0.0f}, {-0.707f, -0.707f},
+                                      {0.0f, -1.0f}, {0.707f, -0.707f}};
+    if (!q.floor(p, q.ctx)) return false;
+    for (const auto& d : kRing) {
+        const Vector at{p.x + d[0] * kShoulderM, p.y + d[1] * kShoulderM, p.z};
+        if (!q.floor(at, q.ctx) || !q.clear(p, at, q.ctx)) return false;
+    }
+    return true;
+}
 
 bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to,
                     std::vector<Vector>& out) {

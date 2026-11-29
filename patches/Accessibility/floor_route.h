@@ -20,6 +20,10 @@ struct FloorQuery {
     void* ctx;
 };
 
+// A creature can stand at p: floor under it and all round it at shoulder
+// width (half a metre), with no wall in between.
+bool Standable(const FloorQuery& q, const Vector& p);
+
 // Appends the corners of a way from `from` to `to` to `out`, `to` last and
 // `from` left out; every leg keeps a creature's shoulder width off the walls
 // where the floor allows. False, and `out` untouched, when the two ends lie
