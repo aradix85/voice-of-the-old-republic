@@ -1,4 +1,4 @@
-# door_nodes.h (60 lines)
+# door_nodes.h (61 lines)
 
 Source: `patches/Accessibility/door_nodes.h`
 
@@ -10,4 +10,4 @@ The mod's rooms, regions, door walks and routes are all built on the nav graph, 
 
 - L37 `bool DoorOnSegment(const Vector& a, const Vector& b, const Vector& door, bool* outBeside = nullptr)`: True when the door stands on the segment a-b: its projection falls on the segment and it lies within 1.5 m of it.
 - L42 `struct DoorNode`: A node to add to the nav graph: where, and the index of the node in front of the door it is linked to.
-- L54 `std::vector<DoorNode> NodesBehindDoors(const std::vector<Vector>& nodes, const std::vector<std::pair<int, int>>& edges, const std::vector<Vector>& doors, const FloorQuery& q)`: For every door that no nav edge passes through: when a creature can stand two metres behind it, seen from the nearest node with the door in plain sight, and no node has that spot in plain sight from its own side of th...
+- L55 `std::vector<DoorNode> NodesBehindDoors(const std::vector<Vector>& nodes, const std::vector<std::pair<int, int>>& edges, const std::vector<Vector>& doors, const FloorQuery& q)`: For every door that no nav edge passes through (an edge with the door on it and an end on either side, or one in the doorway): when a creature can stand two metres behind it, seen from the nearest node with the door i...

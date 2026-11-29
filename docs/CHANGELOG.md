@@ -262,6 +262,8 @@ installer, as the pre-release `bridge-latest`.
   ends on the wrong side of that wall.
 - Enter on something close by behind a wall no longer does nothing in
   silence: the mod walks round.
+- KOTOR 2: the Ebon Hawk's cargo hold is a room: an exit of the corridor in
+  front of it, and walks into it and out of it find their way.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1305,6 +1307,14 @@ witnesses are at the declarations.
   container from the corridor, 2.2 metres off through the wall, ended five
   times with nothing said and nothing done. With a wall between you and the
   target the mod now goes on to its other ways of getting there.
+- A door that a path only runs past gets its room. The mod puts a point of
+  its own behind a door that no path passes through, and took a path for
+  passing through when the door stood within 1.5 metres of it. Along the door
+  of the cargo hold of KOTOR 2's Ebon Hawk (003EBO) the corridor's path runs
+  1.4 metres off, so the hold, which has no path point, stayed unknown: from
+  inside it "way blocked" answered every walk, to Atton in the cockpit as
+  well. A path now passes through a door only with an end on either side of
+  it.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way
