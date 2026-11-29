@@ -44,6 +44,21 @@ void StopChain(const char* why) {
                   g_chain.hops, g_chain.goal, why);
 }
 
+// The walk ends short of its goal: says so, with where the target it was for
+// is, or the goal region of a walk without one.
+void StopBlocked(const char* why) {
+    void* target =
+        g_chain.thenHandle ? acc::engine::ResolveServerObjectHandle(g_chain.thenHandle) : nullptr;
+    Vector at;
+    ClusterInfo goal;
+    if (target && acc::engine::GetObjectPosition(target, at)) {
+        acc::guidance::SpeakWayBlocked(g_chain.name.c_str(), at);
+    } else if (acc::room_topology::GetClusterInfo(g_area, g_chain.goal, goal)) {
+        acc::guidance::SpeakWayBlocked(g_chain.name.c_str(), goal.centre);
+    }
+    StopChain(why);
+}
+
 // The closed door on the link between the neighbouring regions `a` and `b`,
 // or null.
 void* ClosedDoorBetween(const Graph& g, void* area, int a, int b) {
@@ -99,7 +114,10 @@ bool ChainStep() {
         arm.owner = acc::guidance::ApproachOwner::Cycle;
         std::snprintf(arm.name, sizeof(arm.name), "%s", g_chain.name.c_str());
         arm.targetPos    = dest;
-        arm.speakBlocked = true;
+        // The walk speaks for a step that is blocked (TickExploreChain): the
+        // step would give the distance to its own point under the target's
+        // name.
+        arm.speakBlocked = false;
         acc::guidance::ArmApproach(arm);
     }
     uint32_t serial = 0;
@@ -317,7 +335,10 @@ void TickExploreChain() {
     const acc::guidance::ApproachOutcome out =
         acc::guidance::LastApproachOutcome(&serial);
     if (serial != g_chain.serial) return StopChain("another walk took over");
-    if (out == acc::guidance::ApproachOutcome::Blocked) return StopChain("blocked");
+    // A door hop is an Enter on the door, which has spoken for itself.
+    if (out == acc::guidance::ApproachOutcome::Blocked) {
+        return g_chain.door ? StopChain("blocked") : StopBlocked("blocked");
+    }
     if (out == acc::guidance::ApproachOutcome::Cancelled) return StopChain("cancelled");
     if (acc::engine::GetCurrentArea() != g_area) return StopChain("area changed");
     // Nothing is started behind a conversation or a panel. A conversation
@@ -347,19 +368,15 @@ void TickExploreChain() {
     Vector p;
     if (!acc::engine::GetPlayerPosition(p)) return;
     // A door hop may open the door without a step (the player stood at it);
-    // any other hop that left the player where it began made no progress.
+    // any other hop that left the player where it began made no progress. Its
+    // walk ended as arrived, in silence: the tracker takes a walk that ran
+    // and stopped within six metres of its point for there.
     if (!g_chain.door && DistXY(p, g_chain.stepFrom) < kChainMinMoveM) {
-        return StopChain("no progress");
+        return StopBlocked("no progress");
     }
     if (g_chain.doorTries >= 2) return StopChain("door did not open");
     if (++g_chain.hops > kChainMaxHops) return StopChain("hop limit");
-    if (!ChainStep()) {
-        ClusterInfo goal;
-        if (acc::room_topology::GetClusterInfo(g_area, g_chain.goal, goal)) {
-            acc::guidance::SpeakWayBlocked(g_chain.name.c_str(), goal.centre);
-        }
-        StopChain("no way on");
-    }
+    if (!ChainStep()) StopBlocked("no way on");
 }
 
 void PollWalkHotkeys() {
