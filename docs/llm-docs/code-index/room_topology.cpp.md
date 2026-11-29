@@ -8,11 +8,11 @@ The nav graph is what BioWare ships and the engine trusts for path solving, the 
 
 ## Declarations (in source order)
 
-- L78 `void Reset()`
-- L93 `bool HasGraphForArea(void* area)`
-- L99 `void ResetNavGraphRetry()`
-- L109 `void BuildClusterLinks(const acc::engine::navgraph::NavGraphSnapshot& g, int n)`: Region adjacency for the exploration overview: which regions share a nav edge that does not cross a wall, and whether every such edge runs through a door.
-- L154 `void BuildForArea(void* area)`
+- L79 `void Reset()`
+- L94 `bool HasGraphForArea(void* area)`
+- L100 `void ResetNavGraphRetry()`
+- L110 `void BuildClusterLinks(const acc::engine::navgraph::NavGraphSnapshot& g, int n)`: Region adjacency for the exploration overview: which regions share a nav edge that does not cross a wall, and whether every such edge runs through a door.
+- L155 `void BuildForArea(void* area)`
 - L352 `void DumpGraphToLog()`
 - L368 `bool GetClusterInfo(void* area, int clusterId, ClusterInfo& out)`
 - L384 `bool NearestClusterNode(void* area, int clusterId, const Vector& p, Vector& out)`

@@ -1,4 +1,4 @@
-# guidance_approach_internal.h (197 lines)
+# guidance_approach_internal.h (199 lines)
 
 Source: `patches/Accessibility/guidance_approach_internal.h`
 
@@ -22,17 +22,17 @@ Internal to the guidance_approach module (guidance_approach*.cpp); no other file
 - L138 `bool TryFloorNearestTarget(const Vector& tgt)`: The PC has settled and the use it was sent to do is still queued: the engine cannot get to the use point from this side (a terminal on a desk that only the far side comes close to).
 - L141 `bool UseNeverLanded()`: True when that walk and its re-fired use still left the use queued: the use point cannot be reached, and saying so beats a silent disarm.
 - L148 `bool TryRouteWalk(const Vector& tgt, const char* why)`: The mod walks its own path over the nav graph, hop by hop of a few metres; the arrival acts as after the coordinate retry.
-- L154 `void TickUnreachableAttack()`: With no approach in flight: the engine keeps re-planning the leader's attack on the target and the PC stands still, so it cannot path there (its path file may not reach the spot: boarders in the Ebon Hawk's port dormi...
-- L160 `void LearnTurnback()`: Turn-back zones (turnback_zones.h).
-- L163 `void RouteRoundTurnbacks()`: The fresh approach would walk straight into a known zone: walks the mod's own path round it instead.
-- L165 `void ForgetTurnbackResume()`: Drops the target kept by LearnTurnback.
-- L168 `void TickTurnbackResume()`: With no approach in flight: once the message has closed and the party has been put back, repeats the Enter that was turned back.
-- L175 `bool ResumeAfterNoticeOnTheWay()`: A bark surfaced while the walk was not yet at its target: a notice on the way (KOTOR 2's "This is the Garage."), which ends the walk in the engine.
-- L178 `bool NextRouteHop()`: The hop was reached: starts the next one.
-- L181 `bool RetryRouteHop()`: A hop stalled short of its point: starts it again, twice at most.
-- L187 `bool TryRegionWalk()`: The last rung before "way blocked": the engine does not walk it, but the region graph may know a way.
-- L188 `void OnBlocked(DWORD stalledMs)`
-- L191 `void TellWhoStayedBehind()`: A walk arrived: names the companions that are far behind (guidance_approach_gather.cpp).
-- L194 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`: The approach ended at the target without its act: says "A closed Door stands by it." when a closed door is on the line from `from` to the target.
+- L156 `void TickUnreachableAttack()`: With no approach in flight: the engine keeps re-planning the leader's attack on the target and the PC stands still, so it cannot path there (its path file may not reach the spot: boarders in the Ebon Hawk's port dormi...
+- L162 `void LearnTurnback()`: Turn-back zones (turnback_zones.h).
+- L165 `void RouteRoundTurnbacks()`: The fresh approach would walk straight into a known zone: walks the mod's own path round it instead.
+- L167 `void ForgetTurnbackResume()`: Drops the target kept by LearnTurnback.
+- L170 `void TickTurnbackResume()`: With no approach in flight: once the message has closed and the party has been put back, repeats the Enter that was turned back.
+- L177 `bool ResumeAfterNoticeOnTheWay()`: A bark surfaced while the walk was not yet at its target: a notice on the way (KOTOR 2's "This is the Garage."), which ends the walk in the engine.
+- L180 `bool NextRouteHop()`: The hop was reached: starts the next one.
+- L183 `bool RetryRouteHop()`: A hop stalled short of its point: starts it again, twice at most.
+- L189 `bool TryRegionWalk()`: The last rung before "way blocked": the engine does not walk it, but the region graph may know a way.
+- L190 `void OnBlocked(DWORD stalledMs)`
+- L193 `void TellWhoStayedBehind()`: A walk arrived: names the companions that are far behind (guidance_approach_gather.cpp).
+- L196 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`: The approach ended at the target without its act: says "A closed Door stands by it." when a closed door is on the line from `from` to the target.
 
-Also 3 constants or variables at namespace scope.
+Also 4 constants or variables at namespace scope.

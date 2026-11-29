@@ -1,4 +1,4 @@
-# guidance_pathfind.cpp (585 lines)
+# guidance_pathfind.cpp (569 lines)
 
 Source: `patches/Accessibility/guidance_pathfind.cpp`
 
@@ -14,11 +14,9 @@ First-cut scope: - Single area only — cross-area routing is deferred; the user
 
 ## Declarations (in source order)
 
-- L43 `int FindAnchorNode(const acc::engine::navgraph::NavGraphSnapshot& graph, const acc::engine::WallEdge* walls, int wallCount, const Vector& target, const char* role, const bool* allowed = nullptr)`: Pick the path_point a route should start / end on for `target`.
-- L106 `int FindBlockingEdge(const acc::engine::WallEdge* walls, int wallCount, const Vector& a, const Vector& b, float& outT)`: Diagnostic: find the closest (smallest-t along a→b) walkmesh edge that blocks the segment a→b.
-- L137 `bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls, const Vector& a, const Vector& b)`: True when a→b crosses no outline of a turn-back zone (turnback_zones.h).
-- L151 `bool FloorUnder(const Vector& p, void* /*ctx*/)`
-- L155 `bool NoWallBetween(const Vector& a, const Vector& b, void* ctx)`
-- L168 `int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints, const acc::engine::WallEdge* walls, int wallCount)`: Replaces each leg of the way from `start` through `waypoints` that crosses a wall by a way over the floor, where there is one.
-- L204 `void MarkReachable(const acc::engine::navgraph::NavGraphSnapshot& graph, const std::vector<acc::engine::WallEdge>& zoneWalls, int from, bool* reached)`: Marks the nodes that links clear of the zones reach from `from`.
-- L231 `bool ComputePath(void* area, const Vector& start, const Vector& goal, std::vector<Vector>& outWaypoints, PathFailure* failure)`
+- L44 `int FindAnchorNode(const acc::engine::navgraph::NavGraphSnapshot& graph, const acc::engine::WallEdge* walls, int wallCount, const Vector& target, const char* role, const bool* allowed = nullptr)`: Pick the path_point a route should start / end on for `target`.
+- L107 `int FindBlockingEdge(const acc::engine::WallEdge* walls, int wallCount, const Vector& a, const Vector& b, float& outT)`: Diagnostic: find the closest (smallest-t along a→b) walkmesh edge that blocks the segment a→b.
+- L138 `bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls, const Vector& a, const Vector& b)`: True when a→b crosses no outline of a turn-back zone (turnback_zones.h).
+- L152 `int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints, const acc::engine::WallEdge* walls, int wallCount)`: Replaces each leg of the way from `start` through `waypoints` that crosses a wall by a way over the floor, where there is one.
+- L188 `void MarkReachable(const acc::engine::navgraph::NavGraphSnapshot& graph, const std::vector<acc::engine::WallEdge>& zoneWalls, int from, bool* reached)`: Marks the nodes that links clear of the zones reach from `from`.
+- L215 `bool ComputePath(void* area, const Vector& start, const Vector& goal, std::vector<Vector>& outWaypoints, PathFailure* failure)`

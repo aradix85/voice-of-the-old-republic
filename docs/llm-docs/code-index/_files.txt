@@ -83,6 +83,8 @@ patches/Accessibility/discovery.cpp
 patches/Accessibility/discovery.h
 patches/Accessibility/door_announce.cpp
 patches/Accessibility/door_announce.h
+patches/Accessibility/door_nodes.cpp
+patches/Accessibility/door_nodes.h
 patches/Accessibility/endar_softlock.cpp
 patches/Accessibility/endar_softlock.h
 patches/Accessibility/engine_actionbar.cpp
@@ -486,6 +488,8 @@ patches/Accessibility/unified_action_menu_speech.cpp
 patches/Accessibility/unified_action_menu_state.cpp
 patches/Accessibility/viewpoint.cpp
 patches/Accessibility/viewpoint.h
+patches/Accessibility/walk_graph.cpp
+patches/Accessibility/walk_graph.h
 patches/Accessibility/walkmesh_geometry.cpp
 patches/Accessibility/walkmesh_geometry.h
 patches/Accessibility/wall_probe.cpp

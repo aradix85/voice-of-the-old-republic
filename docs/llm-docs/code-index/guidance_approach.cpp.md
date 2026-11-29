@@ -1,4 +1,4 @@
-# guidance_approach.cpp (403 lines)
+# guidance_approach.cpp (401 lines)
 
 Source: `patches/Accessibility/guidance_approach.cpp`
 
@@ -6,17 +6,17 @@ The unified walk-to-act approach tracker: arming it, the per-tick verdict (a con
 
 ## Declarations (in source order)
 
-- L47 `bool IsTalkOrUseTarget(void* obj)`: Someone to talk to or something to use.
-- L59 `void EndApproach(ApproachOutcome outcome)`
-- L67 `bool ResolveTargetPos(Vector& out)`
-- L79 `void MarkWalkStart()`
-- L85 `void RestartStallWindow()`
-- L90 `void ReleaseApproach()`
-- L100 `void ArmApproach(const ApproachArm& arm)`
-- L152 `void TickApproach()`
-- L366 `bool IsApproachInFlight()`
-- L370 `void CancelApproach()`
-- L374 `ApproachOutcome LastApproachOutcome(uint32_t* serial)`
-- L379 `void* ApproachTarget()`
-- L383 `bool IsAnyModApproachInFlight()`
-- L387 `bool CancelByMovement()`
+- L45 `bool IsTalkOrUseTarget(void* obj)`: Someone to talk to or something to use.
+- L57 `void EndApproach(ApproachOutcome outcome)`
+- L65 `bool ResolveTargetPos(Vector& out)`
+- L77 `void MarkWalkStart()`
+- L83 `void RestartStallWindow()`
+- L88 `void ReleaseApproach()`
+- L98 `void ArmApproach(const ApproachArm& arm)`
+- L150 `void TickApproach()`
+- L364 `bool IsApproachInFlight()`
+- L368 `void CancelApproach()`
+- L372 `ApproachOutcome LastApproachOutcome(uint32_t* serial)`
+- L377 `void* ApproachTarget()`
+- L381 `bool IsAnyModApproachInFlight()`
+- L385 `bool CancelByMovement()`

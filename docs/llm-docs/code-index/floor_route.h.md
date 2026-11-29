@@ -1,4 +1,4 @@
-# floor_route.h (31 lines)
+# floor_route.h (35 lines)
 
 Source: `patches/Accessibility/floor_route.h`
 
@@ -7,4 +7,5 @@ A way over the walkmesh floor between two spots the nav graph does not join: the
 ## Declarations (in source order)
 
 - L17 `struct FloorQuery`: What the search asks.
-- L27 `bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to, std::vector<Vector>& out)`: Appends the corners of a way from `from` to `to` to `out`, `to` last and `from` left out; every leg keeps a creature's shoulder width off the walls where the floor allows.
+- L25 `bool Standable(const FloorQuery& q, const Vector& p)`: A creature can stand at p: floor under it and all round it at shoulder width (half a metre), with no wall in between.
+- L31 `bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to, std::vector<Vector>& out)`: Appends the corners of a way from `from` to `to` to `out`, `to` last and `from` left out; every leg keeps a creature's shoulder width off the walls where the floor allows.

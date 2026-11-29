@@ -252,6 +252,10 @@ installer, as the pre-release `bridge-latest`.
   walk and for the route that Ctrl+minus describes.
 - KOTOR 2: an attack on an enemy the game finds no path to no longer leaves
   you standing: the mod walks you there and attacks.
+- A room behind a door that the game's path file leaves out is a room: an
+  exit of the room in front of it, a place to explore, and Enter on something
+  in it opens the door on the way.
+- A walk in steps no longer keeps trying in front of a closed door.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1255,6 +1259,23 @@ witnesses are at the declarations.
 - A walk in steps whose last step the game would not start no longer takes a
   step back by movement key before it acts: a route that walked any step
   counts as a walk that ran.
+- A room behind a door is a room when the game's path file has no point in
+  it. The mod builds its rooms, exits, door walks and routes on the game's
+  path points, and KOTOR 2's Ebon Hawk (003EBO) has none in the storage
+  compartment, where the damaged HK unit lies. The door showed in no room's
+  exits, and Enter on the droid from the cockpit walked to the far side of
+  the wall behind it and stopped there. The mod now puts a point of its own
+  two metres behind every door that no path passes through, where there is
+  floor to stand on that no path point overlooks. The main hold reads "Exits:
+  Low Security Door Northeast, Storage Compartment", and one Enter on the
+  droid from the cockpit walks there, opens the door and starts the
+  conversation, in seventeen seconds.
+- What lies behind a door is a place of its own whatever its shape. A room
+  with one path point whose floor runs on past that point was kept for
+  "where am I" only and left out of the places to walk to and explore.
+- A walk in steps stops halving a step once the half is nearer than the walk
+  counts as reached. In front of a closed door it halved the same step every
+  two seconds for as long as the route had room.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way
