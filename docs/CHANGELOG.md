@@ -258,6 +258,8 @@ installer, as the pre-release `bridge-latest`.
 - A walk in steps no longer keeps trying in front of a closed door.
 - KOTOR 2: a walk in steps no longer ends with "way blocked" in a doorway,
   such as the way into the Ebon Hawk's cargo hold.
+- A walk to something that stands against the far side of a wall no longer
+  ends on the wrong side of that wall.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1287,6 +1289,15 @@ witnesses are at the declarations.
   doorway. A step is now left early only where the way to the next one is as
   open from where you stand as from the step's own point; otherwise the walk
   goes on to the point.
+- A walk the mod takes over ends where you can stand before the target. It
+  aimed 1.8 metres in front of the target on your side, and went to the
+  nearest floor when that spot was none. From the port dormitory of KOTOR 2's
+  Ebon Hawk the locked container in the cargo hold stands against the far
+  side of the corridor's wall: the spot lay inside that wall, the nearest
+  floor was the corridor, and the walk ended there in silence, 2.4 metres
+  from the container with the wall in between. Where nobody can stand in
+  front, the mod now looks round the target for a spot with room to stand and
+  no wall before the target, your side first.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way
