@@ -1,4 +1,4 @@
-# combat_queue.h (132 lines)
+# combat_queue.h (138 lines)
 
 Source: `patches/Accessibility/combat_queue.h`
 
@@ -27,8 +27,9 @@ Skeleton: positional remove is unresolved (RemoveLastAction only removes the tai
 - L107 `void Tick()`
 - L108 `void PollWin32Hotkey()`
 - L113 `void TickIdleNotice()`: Speaks the idle notice (KOTOR 1): in combat, nothing queued for the controlled character and an enemy near for 2.5 s -> "You are not attacking..." once, until it attacks again or combat ends.
-- L118 `bool LeaderIsAttacking(uint32_t targetId)`: True when the controlled character's first queued combat action targets `targetId` (client or server id; the high bit is ignored).
-- L123 `int ReadRoundActionCount(void* combatRound)`: Queue depths for the diagnostics: the combat round's own count (0 also for a round without an action list, -1 when unreadable), the same for a creature's round, and the creature's outer action queue.
-- L124 `int ReadQueueSize(void* serverCreature)`
-- L125 `int ReadOuterQueueSize(void* serverCreature)`
-- L129 `const char* RoleTag(void* combatRound)`: "PLAYER" when `combatRound` belongs to the user's creature, "other" for the companion and enemy rounds that share the same engine surfaces.
+- L119 `uint32_t LeaderAttackOrderTarget()`: The server id of the object the controlled character is ordered to attack: the attack in its AI action queue, which holds the order from the moment it is given.
+- L124 `bool LeaderIsAttacking(uint32_t targetId)`: True when the controlled character's first queued combat action targets `targetId` (client or server id; the high bit is ignored).
+- L129 `int ReadRoundActionCount(void* combatRound)`: Queue depths for the diagnostics: the combat round's own count (0 also for a round without an action list, -1 when unreadable), the same for a creature's round, and the creature's outer action queue.
+- L130 `int ReadQueueSize(void* serverCreature)`
+- L131 `int ReadOuterQueueSize(void* serverCreature)`
+- L135 `const char* RoleTag(void* combatRound)`: "PLAYER" when `combatRound` belongs to the user's creature, "other" for the companion and enemy rounds that share the same engine surfaces.

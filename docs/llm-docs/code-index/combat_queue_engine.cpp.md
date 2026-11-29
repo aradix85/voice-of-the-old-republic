@@ -1,4 +1,4 @@
-# combat_queue_engine.cpp (264 lines)
+# combat_queue_engine.cpp (300 lines)
 
 Source: `patches/Accessibility/combat_queue_engine.cpp`
 
@@ -18,12 +18,13 @@ Reading the engine's combat rounds: the queued actions, their kind and target, a
 - L124 `int ReadRoundActionCount(void* combatRound)`: The placeholder is counted.
 - L135 `int ReadQueueSize(void* serverCreature)`
 - L142 `int ReadOuterQueueSize(void* serverCreature)`: CSWSObject.action_nodes is an INLINE CExoLinkedList, so the field itself is the internal pointer.
-- L150 `bool LeaderIsAttacking(uint32_t targetId)`
-- L159 `const char* RoleTag(void* combatRound)`
-- L164 `void* ReadCombatRound(void* serverCreature)`
-- L170 `int CountQueueEntries(void* combatRound)`
-- L176 `void* GetQueueAction(void* combatRound, int index)`
-- L185 `acc::strings::Id VerbForActionType(unsigned char actionType)`: The action types decoded by CSWGuiMainInterface::GetActionIcon (0x686fb0), the engine's own per-slot icon resolver: 1 attack (a door bash is an attack on a door), 6 equip, 7 unequip, 9 cast Force power, 10 use item, 1...
-- L197 `bool ReadActionFields(void* action, unsigned char& outType, uint32_t& outTarget)`
-- L217 `void BuildActionLabel(void* action, char* out, size_t n)`: The specific Force power, item or feat name for types 9, 10 and 11, else the generic verb.
-- L258 `int CountPlayerEntries()`: The engine's own count, placeholder included: the value AddAction's cap check (`if (3 < count)`) inspects, so "position N" and "queue full" match the engine's slots.
+- L150 `uint32_t LeaderAttackOrderTarget()`
+- L186 `bool LeaderIsAttacking(uint32_t targetId)`
+- L195 `const char* RoleTag(void* combatRound)`
+- L200 `void* ReadCombatRound(void* serverCreature)`
+- L206 `int CountQueueEntries(void* combatRound)`
+- L212 `void* GetQueueAction(void* combatRound, int index)`
+- L221 `acc::strings::Id VerbForActionType(unsigned char actionType)`: The action types decoded by CSWGuiMainInterface::GetActionIcon (0x686fb0), the engine's own per-slot icon resolver: 1 attack (a door bash is an attack on a door), 6 equip, 7 unequip, 9 cast Force power, 10 use item, 1...
+- L233 `bool ReadActionFields(void* action, unsigned char& outType, uint32_t& outTarget)`
+- L253 `void BuildActionLabel(void* action, char* out, size_t n)`: The specific Force power, item or feat name for types 9, 10 and 11, else the generic verb.
+- L294 `int CountPlayerEntries()`: The engine's own count, placeholder included: the value AddAction's cap check (`if (3 < count)`) inspects, so "position N" and "queue full" match the engine's slots.

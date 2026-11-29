@@ -1,0 +1,10 @@
+# floor_route.h (31 lines)
+
+Source: `patches/Accessibility/floor_route.h`
+
+A way over the walkmesh floor between two spots the nav graph does not join: the ends of a route (from the player to the first path point, from the last one to the target) and areas whose path file misses points, such as the Ebon Hawk's port dormitory in KOTOR 2's 005EBO. Engine-free: the floor and the walls come in as two questions, so the unit tests cover it.
+
+## Declarations (in source order)
+
+- L17 `struct FloorQuery`: What the search asks.
+- L27 `bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to, std::vector<Vector>& out)`: Appends the corners of a way from `from` to `to` to `out`, `to` last and `from` left out; every leg keeps a creature's shoulder width off the walls where the floor allows.

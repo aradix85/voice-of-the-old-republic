@@ -182,6 +182,8 @@ patches/Accessibility/floor_puzzle.cpp
 patches/Accessibility/floor_puzzle.h
 patches/Accessibility/floor_puzzle_plates.cpp
 patches/Accessibility/floor_puzzle_plates.h
+patches/Accessibility/floor_route.cpp
+patches/Accessibility/floor_route.h
 patches/Accessibility/focus_guard.cpp
 patches/Accessibility/focus_guard.h
 patches/Accessibility/focus_guard_bigpicture.cpp

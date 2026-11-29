@@ -248,6 +248,10 @@ installer, as the pre-release `bridge-latest`.
 - KOTOR 2: a walk the mod makes in steps no longer gives up five metres
   short of its target with "way blocked" where the game refuses a step: the
   step is halved.
+- The mod's own route reaches rooms the game's path file leaves out, for a
+  walk and for the route that Ctrl+minus describes.
+- KOTOR 2: an attack on an enemy the game finds no path to no longer leaves
+  you standing: the mod walks you there and attacks.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1233,6 +1237,24 @@ witnesses are at the declarations.
   Enter got through only because an earlier step aside had put the player one
   room nearer. Measured against the walkmesh: the two starts that failed
   crossed two room seams, the three that went crossed one or none.
+- The mod's own route goes over the floor where the game's path file has no
+  point. The route is built on the game's path points, and an area can leave
+  a room out: the Ebon Hawk during the boarding in KOTOR 2 (005EBO) has no
+  point in the port dormitory, where three Sith troopers are put down. The
+  game then answers Enter with "Unable to reach target!", and the mod's own
+  walk and the route of Ctrl+minus ended at the nearest point, on the wrong
+  side of a wall. A leg that crosses a wall is now replaced by a way over the
+  walkable floor itself, half a metre clear of every wall, because the game
+  starts no walk to a point nearer a wall than that.
+- KOTOR 2: an attack on an enemy the game cannot find a path to is carried
+  out. The game kept planning the attack without a step, so the character
+  stood still under fire and nothing was said. The mod sees the game plan the
+  same attack over and over while you stand still, says "Trying another way",
+  walks its own route to the enemy and orders the attack again there. In the
+  port dormitory that took six seconds from the order to the first hit.
+- A walk in steps whose last step the game would not start no longer takes a
+  step back by movement key before it acts: a route that walked any step
+  counts as a walk that ran.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way

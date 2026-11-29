@@ -1,4 +1,4 @@
-# guidance_pathfind.h (90 lines)
+# guidance_pathfind.h (95 lines)
 
 Source: `patches/Accessibility/guidance_pathfind.h`
 
@@ -14,7 +14,7 @@ First-cut scope: - Single area only — cross-area routing is deferred; the user
 
 ## Declarations (in source order)
 
-- L54 `enum class PathFailure`: Computes shortest walkmesh-respecting path.
-- L64 `bool ComputePath(void* area, const Vector& start, const Vector& goal, std::vector<Vector>& outWaypoints, PathFailure* failure = nullptr)`: Returns: true — non-empty path.
+- L59 `enum class PathFailure`: Computes shortest walkmesh-respecting path.
+- L69 `bool ComputePath(void* area, const Vector& start, const Vector& goal, std::vector<Vector>& outWaypoints, PathFailure* failure = nullptr)`: Returns: true — non-empty path.
 
 Also 8 constants or variables at namespace scope.
