@@ -256,11 +256,10 @@ void TickApproach() {
         return;
     }
     // A hop of the route walk that reached its point goes on to the next;
-    // after the last one the verdicts below take the arrival.
-    if (g_st.routing && DistXY(g_st.route[g_st.routeAt], pos) <= kStepArrivedM &&
-        NextRouteHop()) {
-        return;
-    }
+    // after the last one the verdicts below take the arrival. A hop whose
+    // next leg is not open from here yet is walked to its point: the engine
+    // stops there, and the stall below takes it on.
+    if (g_st.routing && RouteHopDone(pos, kStepArrivedM) && NextRouteHop()) return;
 
     // Movement liveness. lastPos updates only when the PC has moved ≥0.5 m, so a
     // normal sub-threshold stride still registers progress every few ticks and

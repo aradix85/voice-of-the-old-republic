@@ -175,6 +175,9 @@ void TickTurnbackResume();
 // then the act's own answer), or this spot stopped the same walk a moment
 // ago.
 bool ResumeAfterNoticeOnTheWay();
+// The walk is done with the hop it is on, standing at `pos` within `nearM` of
+// its point (route_hops.h: HopDone, against the area's walls).
+bool RouteHopDone(const Vector& pos, float nearM);
 // The hop was reached: starts the next one. False after the last hop (the
 // tracker's own verdicts take the arrival) or when the next will not start.
 bool NextRouteHop();

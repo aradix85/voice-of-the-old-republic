@@ -29,6 +29,7 @@
 #include "spectator_scene.h"
 #include "strings.h"
 #include "turnback_zones.h"
+#include "walk_graph.h"         // FloorQueryOver: the area's walls as a floor question
 
 namespace acc::guidance {
 
@@ -934,6 +935,13 @@ bool ResumeAfterNoticeOnTheWay() {
     acclog::Write("Approach", "a notice surfaced %.0fm short of the target: walking "
         "there again when it has had a moment name=[%s]", left, g_st.name);
     return true;
+}
+
+bool RouteHopDone(const Vector& pos, float nearM) {
+    // Without a wall cache every way is open, and the distance decides.
+    WallSet set{nullptr, 0};
+    acc::spatial::wall_surfaces::GetCachedWalls(set.walls, set.count);
+    return HopDone(g_st.route, g_st.routeCount, g_st.routeAt, pos, nearM, FloorQueryOver(set));
 }
 
 bool NextRouteHop() {
