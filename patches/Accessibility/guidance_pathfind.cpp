@@ -7,6 +7,7 @@
 #include "deadly_triggers.h"
 #include "engine_area.h"                // WallEdge, SegmentCrossesWalkmesh
 #include "engine_navgraph.h"            // shared snapshot helpers
+#include "floor_route.h"
 #include "log.h"
 #include "spatial_wall_surfaces.h"    // GetCachedWalls
 #include "turnback_zones.h"
@@ -141,6 +142,64 @@ bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls,
         /*ignoreZ=*/true);
 }
 
+// The walls a floor search steers by (the zones' outlines among them).
+struct WallSet {
+    const acc::engine::WallEdge* walls;
+    int                          count;
+};
+
+bool FloorUnder(const Vector& p, void* /*ctx*/) {
+    return acc::spatial::wall_surfaces::OverWalkableFloor(p);
+}
+
+bool NoWallBetween(const Vector& a, const Vector& b, void* ctx) {
+    const WallSet* set = static_cast<const WallSet*>(ctx);
+    Vector hit{};
+    return !acc::engine::SegmentCrossesWalkmesh(set->walls, set->count, a, b, hit,
+                                                /*ignoreZ=*/true);
+}
+
+// Replaces each leg of the way from `start` through `waypoints` that crosses
+// a wall by a way over the floor, where there is one. The nav graph knows the
+// long way; its ends (from the player to the first node, from the last node
+// to the goal) lie where it has no node, and a path file can miss a whole
+// room: KOTOR 2's 005EBO has no point in the Ebon Hawk's port dormitory,
+// where three boarders are put down. Returns how many legs still cross a wall.
+int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints,
+                     const acc::engine::WallEdge* walls, int wallCount) {
+    WallSet set{walls, wallCount};
+    const FloorQuery query{FloorUnder, NoWallBetween, &set};
+    std::vector<Vector> out;
+    out.reserve(waypoints.size());
+    int blocked = 0;
+    Vector from = start;
+    for (const Vector& to : waypoints) {
+        if (NoWallBetween(from, to, &set)) {
+            out.push_back(to);
+            from = to;
+            continue;
+        }
+        const size_t before = out.size();
+        const DWORD  began  = GetTickCount();
+        const bool   found  = FindFloorRoute(query, from, to, out);
+        const unsigned long tookMs = GetTickCount() - began;
+        if (found) {
+            acclog::Write("Pathfind", "Floor: the leg (%.2f,%.2f) -> (%.2f,%.2f) crosses "
+                          "a wall; over the floor in %zu leg(s), searched in %lu ms",
+                          from.x, from.y, to.x, to.y, out.size() - before, tookMs);
+        } else {
+            ++blocked;
+            out.push_back(to);
+            acclog::Write("Pathfind", "Floor: the leg (%.2f,%.2f) -> (%.2f,%.2f) crosses "
+                          "a wall and the floor has no way round, searched in %lu ms",
+                          from.x, from.y, to.x, to.y, tookMs);
+        }
+        from = to;
+    }
+    waypoints = std::move(out);
+    return blocked;
+}
+
 // Marks the nodes that links clear of the zones reach from `from`.
 void MarkReachable(const acc::engine::navgraph::NavGraphSnapshot& graph,
                    const std::vector<acc::engine::WallEdge>& zoneWalls,
@@ -262,8 +321,9 @@ bool ComputePath(void* area,
             return false;
         }
         outWaypoints.push_back(goal);
+        if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount);
         acclog::Write("Pathfind", "ComputePath: start/goal share node %d "
-                      "(single-point path)", startNode);
+                      "(%zu waypoint(s))", startNode, outWaypoints.size());
         if (failure) *failure = PathFailure::None;
         return true;
     }
@@ -298,10 +358,20 @@ bool ComputePath(void* area,
             }
         }
         if (best < 0) {
+            // Undirected graph: an exhausted search means start and goal
+            // are on separate islands. They can still share a floor.
+            outWaypoints.push_back(goal);
+            if (haveWalls &&
+                FloorBlockedLegs(start, outWaypoints, walls, wallCount) == 0) {
+                acclog::Write("Pathfind", "ComputePath: open set exhausted "
+                              "(expanded=%d); the floor joins the two in %zu leg(s)",
+                              expanded, outWaypoints.size());
+                if (failure) *failure = PathFailure::None;
+                return true;
+            }
+            outWaypoints.clear();
             acclog::Write("Pathfind", "ComputePath: open set exhausted "
                           "(no path) expanded=%d", expanded);
-            // Undirected graph: an exhausted search means start and goal
-            // are on separate islands.
             if (failure) *failure = PathFailure::Unreachable;
             return false;
         }
@@ -485,6 +555,10 @@ bool ComputePath(void* area,
                       "(walls=%p count=%d) — skipping smoothing",
                       walls, wallCount);
     }
+
+    // What the smoothing had to keep although it crosses a wall goes over the
+    // floor.
+    if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount);
 
     // A way round a zone that still crosses one (an anchor with no clear
     // node, no walls to smooth against) is no way round.

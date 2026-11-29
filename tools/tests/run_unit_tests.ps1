@@ -27,6 +27,7 @@ $underTest = @(
     'engine_compass.cpp',
     'engine_keymap_codes.cpp',
     'floor_puzzle_plates.cpp',
+    'floor_route.cpp',
     'log.cpp',
     'menus_skillflow_nav.cpp',
     'minigame_latch.cpp',

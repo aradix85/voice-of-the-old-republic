@@ -41,6 +41,11 @@ namespace acc::guidance {
 // isn't ready (only before the change-detector's first post-area tick),
 // raw A* output is returned — degraded but never wrong.
 //
+// A leg that still crosses a wall after that (the player or the goal stands
+// where the graph has no node within sight) is replaced by a way over the
+// walkmesh floor (floor_route.h), and so is the whole route when the graph
+// joins the two ends nowhere but the floor does.
+//
 // Why a path could not be found, so the caller can tell the player whether
 // the world or the mod is at fault.
 //   Unreachable   — start and goal sit on separate parts of the nav graph.
