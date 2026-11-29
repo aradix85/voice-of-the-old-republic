@@ -282,7 +282,14 @@ void ClassifyAsDeadEnd(const acc::engine::navgraph::NavGraphSnapshot& g, int n,
     // keeps the documented Bucket-3 alcove (tar_m11aa: rejected node
     // 0.8m away, nearest labelled cluster 23.8m) audible instead of
     // falling through to the neutral "Area".
-    if (!gateAgrees) {
+    //
+    // Behind a door the verdict does not apply: the gate asks whether a
+    // run ends at a wall, and what lies behind a door is a place of its
+    // own whatever its shape. Flagged rescue-only it is no region, so no
+    // walk opens that door on the way in (KOTOR 2's 003EBO: the storage
+    // compartment, one node two metres inside a room of four by four).
+    const int doorOnWayOut = externalDoorIdx ? externalDoorIdx[0] : -1;
+    if (!gateAgrees && doorOnWayOut < 0) {
         outFiltered = true;
         acclog::Write(
             "WallTopo",
@@ -302,7 +309,7 @@ void ClassifyAsDeadEnd(const acc::engine::navgraph::NavGraphSnapshot& g, int n,
     // edge). Read the cached doorIdx rather than re-querying — that
     // keeps walls + doors decided by the same primitive instead of
     // running parallel checks here.
-    int doorIdx = externalDoorIdx ? externalDoorIdx[0] : -1;
+    const int doorIdx = doorOnWayOut;
     if (doorIdx >= 0 && word && word[0]) {
         outLabel = RenderDoorDirection(doorIdx, word);
         NoteExit(outLabel, ExitPoint(doorIdx, g.nodes[nb].pos));
