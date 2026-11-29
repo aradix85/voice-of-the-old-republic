@@ -146,6 +146,8 @@ bool UseNeverLanded();
 // one behind a turn-back zone. `why` goes to the log. True when the first hop
 // is in flight.
 bool TryRouteWalk(const Vector& tgt, const char* why);
+// A stalled route hop this near its point is there.
+constexpr float kHopNearM = 1.5f;
 // With no approach in flight: the engine keeps re-planning the leader's attack
 // on the target and the PC stands still, so it cannot path there (its path
 // file may not reach the spot: boarders in the Ebon Hawk's port dormitory in

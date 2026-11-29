@@ -34,8 +34,6 @@ constexpr DWORD kPauseHintMs    = 1000;    // paused this long after a walk
 // still held from before the walk, and the engine's enqueue ramp-up.
 constexpr DWORD kCancelGraceMs  = 300;
 constexpr float kStepArrivedM   = 0.6f;    // close enough to a sidestep point
-constexpr float kHopNearM       = 1.5f;    // a stalled route hop this near its
-                                           // point is there
 
 // Outcome of the last approach that ended, and the serial of the latest arm
 // (see LastApproachOutcome).

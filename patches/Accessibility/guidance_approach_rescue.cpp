@@ -956,7 +956,7 @@ bool RetryRouteHop() {
     Vector pc;
     if (g_st.routeRetries >= kRouteHopRetries ||
         !acc::engine::GetPlayerPosition(pc) ||
-        !HalveHop(g_st.route, g_st.routeCount, kRouteMax, g_st.routeAt, pc)) {
+        !HalveHop(g_st.route, g_st.routeCount, kRouteMax, g_st.routeAt, pc, kHopNearM)) {
         EndRoute("the hop keeps stalling");
         return false;
     }
