@@ -24,6 +24,10 @@ struct FloorQuery {
 // width (half a metre), with no wall in between.
 bool Standable(const FloorQuery& q, const Vector& p);
 
+// A creature walks straight from a to b: no wall on the line, nor at shoulder
+// width on either side.
+bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b);
+
 // Appends the corners of a way from `from` to `to` to `out`, `to` last and
 // `from` left out; every leg keeps a creature's shoulder width off the walls
 // where the floor allows. False, and `out` untouched, when the two ends lie

@@ -27,7 +27,8 @@ constexpr float kMaxSideM = 40.0f;
 // An end hangs on the grid cells this near to it.
 constexpr float kAttachM = 1.0f;
 
-// No wall on the line from a to b, nor at shoulder width on either side.
+}  // namespace
+
 bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b) {
     const float len = DistXY(a, b);
     if (len < 1e-4f) return true;
@@ -37,8 +38,6 @@ bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b) {
            q.clear(Vector{a.x + nx, a.y + ny, a.z}, Vector{b.x + nx, b.y + ny, b.z}, q.ctx) &&
            q.clear(Vector{a.x - nx, a.y - ny, a.z}, Vector{b.x - nx, b.y - ny, b.z}, q.ctx);
 }
-
-}  // namespace
 
 bool Standable(const FloorQuery& q, const Vector& p) {
     static const float kRing[8][2] = {{1.0f, 0.0f},  {0.707f, 0.707f},  {0.0f, 1.0f},
