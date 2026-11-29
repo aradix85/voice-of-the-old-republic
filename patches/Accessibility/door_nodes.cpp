@@ -15,6 +15,8 @@ constexpr float kInFrontM = 12.0f;
 // How far behind the door the new node stands: clear of the door's swing and
 // of the frame, and inside a room as small as a storage compartment.
 constexpr float kBehindM = 2.0f;
+// A node this near the door's own line stands in the doorway, on neither side.
+constexpr float kInDoorwayM = 0.3f;
 
 }  // namespace
 
@@ -50,10 +52,6 @@ std::vector<DoorNode> NodesBehindDoors(const std::vector<Vector>& nodes,
     std::vector<DoorNode> out;
     for (int d = 0; d < static_cast<int>(doors.size()); ++d) {
         const Vector& door = doors[d];
-        const bool joined = std::any_of(edges.begin(), edges.end(), [&](const auto& e) {
-            return DoorOnSegment(nodes[e.first], nodes[e.second], door);
-        });
-        if (joined) continue;
 
         // The nodes with the door in plain sight, nearest first.
         std::vector<int> inFront;
@@ -74,13 +72,25 @@ std::vector<DoorNode> NodesBehindDoors(const std::vector<Vector>& nodes,
             const Vector spot{door.x + ux * kBehindM, door.y + uy * kBehindM, door.z};
             if (!q.clear(door, spot, q.ctx) || !Standable(q, spot)) continue;
 
+            // A nav edge through the door has an end on either side of it, or
+            // one in the doorway. An edge with the door beside it and both
+            // ends in front is the corridor running past: in KOTOR 2's 003EBO
+            // the edge along the cargo hold's door comes within 1.4 m of it.
+            const auto side = [&](const Vector& p) {
+                const float along = (p.x - door.x) * ux + (p.y - door.y) * uy;
+                return along > kInDoorwayM ? 1 : (along < -kInDoorwayM ? -1 : 0);
+            };
+            const bool through = std::any_of(edges.begin(), edges.end(), [&](const auto& e) {
+                return DoorOnSegment(nodes[e.first], nodes[e.second], door) &&
+                       side(nodes[e.first]) * side(nodes[e.second]) <= 0;
+            });
             // A node beyond the door with the spot in plain sight: the graph
             // covers that side already.
             const bool covered = std::any_of(nodes.begin(), nodes.end(), [&](const Vector& n) {
                 const bool beyond = (n.x - door.x) * ux + (n.y - door.y) * uy > 0.0f;
                 return beyond && DistXY(n, spot) <= kInFrontM && q.clear(n, spot, q.ctx);
             });
-            if (!covered) out.push_back(DoorNode{spot, from, d});
+            if (!through && !covered) out.push_back(DoorNode{spot, from, d});
             break;
         }
     }

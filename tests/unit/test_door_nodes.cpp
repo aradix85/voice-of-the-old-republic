@@ -75,6 +75,19 @@ TEST_CASE("A door a nav edge passes through is left alone") {
     CHECK(NodesBehindDoors(nodes, {{0, 1}}, {kDoor}, Ask(world)).empty());
 }
 
+TEST_CASE("An edge that runs past in front of the door joins nothing behind it") {
+    World world = HallAndRoom();
+    // The corridor's edge ends 0.9 m before the door and 0.5 m beside it:
+    // the door is on it, and both its ends stand in the hall.
+    const std::vector<Vector> nodes = {Vector{10.6f, 9.4f, 0}, Vector{13.5f, 8, 0}};
+    CHECK(DoorOnSegment(nodes[0], nodes[1], kDoor));
+    const std::vector<DoorNode> added = NodesBehindDoors(nodes, {{0, 1}}, {kDoor}, Ask(world));
+    REQUIRE(added.size() == 1);
+    CHECK(added[0].linkTo == 0);
+    CHECK(added[0].pos.y > 10.5f);
+    CHECK(floor_world::FloorUnder(added[0].pos, &world));
+}
+
 TEST_CASE("A door with no floor behind it gets no node") {
     World world = HallAndRoom(/*roomFloor=*/false);
     const std::vector<Vector> nodes = {Vector{4, 5, 0}, Vector{10, 6, 0}};

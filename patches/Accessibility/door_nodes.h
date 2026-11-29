@@ -45,7 +45,8 @@ struct DoorNode {
     int    door;    // index into `doors`
 };
 
-// For every door that no nav edge passes through: when a creature can stand
+// For every door that no nav edge passes through (an edge with the door on it
+// and an end on either side, or one in the doorway): when a creature can stand
 // two metres behind it, seen from the nearest node with the door in plain
 // sight, and no node has that spot in plain sight from its own side of the
 // door, a node there. A door into another area and a door that is set
