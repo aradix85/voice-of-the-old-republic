@@ -1,4 +1,4 @@
-# guidance_approach_rescue.cpp (1125 lines)
+# guidance_approach_rescue.cpp (1132 lines)
 
 Source: `patches/Accessibility/guidance_approach_rescue.cpp`
 
@@ -41,11 +41,12 @@ Rescuing a stalled approach: the coordinate retry, the sidestep round creatures 
 - L874 `void ForgetTurnbackResume()`
 - L878 `void TickTurnbackResume()`
 - L909 `bool ResumeAfterNoticeOnTheWay()`
-- L943 `bool RouteHopDone(const Vector& pos, float nearM)`
-- L950 `bool NextRouteHop()`
-- L966 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
-- L983 `bool TryFloorNearestTarget(const Vector& tgt)`
-- L1012 `bool UseNeverLanded()`
-- L1019 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
-- L1040 `void OnBlocked(DWORD stalledMs)`
-- L1097 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`
+- L943 `bool SeesTargetFrom(const Vector& pos, const Vector& tgt)`
+- L950 `bool RouteHopDone(const Vector& pos, float nearM)`
+- L957 `bool NextRouteHop()`
+- L973 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
+- L990 `bool TryFloorNearestTarget(const Vector& tgt)`
+- L1019 `bool UseNeverLanded()`
+- L1026 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
+- L1047 `void OnBlocked(DWORD stalledMs)`
+- L1104 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`

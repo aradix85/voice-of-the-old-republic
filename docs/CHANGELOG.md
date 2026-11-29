@@ -260,6 +260,8 @@ installer, as the pre-release `bridge-latest`.
   such as the way into the Ebon Hawk's cargo hold.
 - A walk to something that stands against the far side of a wall no longer
   ends on the wrong side of that wall.
+- Enter on something close by behind a wall no longer does nothing in
+  silence: the mod walks round.
 - KOTOR 2: opening and closing the action menu no longer says "Paused." and
   "Unpaused."; the pause it holds while you choose is the menu's own.
 - KOTOR 2: switching between game screens no longer opens the neighbouring one
@@ -1298,6 +1300,11 @@ witnesses are at the declarations.
   from the container with the wall in between. Where nobody can stand in
   front, the mod now looks round the target for a spot with room to stand and
   no wall before the target, your side first.
+- Near is within reach only without a wall in between. A walk that stood
+  still within 2.5 metres of its target counted as arrived, so Enter on the
+  container from the corridor, 2.2 metres off through the wall, ended five
+  times with nothing said and nothing done. With a wall between you and the
+  target the mod now goes on to its other ways of getting there.
 - A panel that opens during a walk through doors holds the walk; it goes on
   when the panel is closed, and nothing is started behind a panel or a
   conversation. On Peragus the hint box about kolto tanks opened on the way
