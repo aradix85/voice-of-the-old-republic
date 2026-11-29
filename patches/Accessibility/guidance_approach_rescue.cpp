@@ -27,6 +27,7 @@
 #include "spatial_wall_surfaces.h"  // FloorSpotNear
 #include "speech.h"
 #include "spectator_scene.h"
+#include "stand_spot.h"
 #include "strings.h"
 #include "turnback_zones.h"
 #include "walk_graph.h"         // FloorQueryOver: the area's walls as a floor question
@@ -121,7 +122,9 @@ bool UseStillQueued() {
 // Where a rescue walk should go. A creature or placeable often stands where
 // the walkmesh cannot reach (a shopkeeper behind a counter), so aim for a
 // point in front of it on the player's side; from there the engine's talk or
-// use resolves. Waypoints and coordinates keep their exact position.
+// use resolves. Where nobody can stand there, the place to stand is looked
+// for round the target (stand_spot.h): a wall can lie on the player's side.
+// Waypoints and coordinates keep their exact position.
 Vector RescueDestination(const Vector& tgt) {
     if (!g_st.targetObj) return tgt;
     const int kind = acc::engine::GetObjectKind(g_st.targetObj);
@@ -131,12 +134,12 @@ Vector RescueDestination(const Vector& tgt) {
     }
     Vector pc;
     if (!acc::engine::GetPlayerPosition(pc)) return tgt;
-    const float dx = pc.x - tgt.x;
-    const float dy = pc.y - tgt.y;
-    const float d  = std::sqrt(dx * dx + dy * dy);
-    if (d < kFrontOfTargetM + 0.7f) return tgt;
-    return Vector{tgt.x + dx / d * kFrontOfTargetM,
-                  tgt.y + dy / d * kFrontOfTargetM, tgt.z};
+    // Without a wall cache nothing is floor: the spot in front is kept.
+    WallSet set{nullptr, 0};
+    acc::spatial::wall_surfaces::GetCachedWalls(set.walls, set.count);
+    const FloorQuery floor = FloorQueryOver(set);
+    if (DistXY(pc, tgt) < kFrontOfTargetM + 0.7f && SeesTarget(floor, pc, tgt)) return tgt;
+    return StandSpotBefore(floor, tgt, pc, kFrontOfTargetM);
 }
 
 // Living creatures (party included, the leader not) within `radius` of `pc`,
