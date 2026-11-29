@@ -1251,6 +1251,21 @@ const size_t kObjectEffectsOffset                 = acc::off::Pick(0x124, 0x148)
 const size_t kObjectActionNodesOffset             = acc::off::Pick(0xfc, 0x100);
 const size_t kExoLinkedListInternalCountOffset    = acc::off::Same(0x8);
 
+// CSWSObjectActionNode, KOTOR 2 (0x74 bytes): the action id, then thirteen
+// parameter types and the thirteen parameters they describe, one dword each,
+// then the group id and the parameter count as shorts. Measured in a running
+// game (2026-11-29, 005EBO, an attack ordered on the creature with id 0x8d):
+// the attack node read id 12, types 1 3 1 1 1 1 1 1 1 1, parameters
+// 0, 0x8d, 1, 0x2719, 0x5dc, ... and count 10; the move-to-point node before
+// it carried the creature's position as three floats under type 2. KOTOR 1's
+// node is not established.
+const size_t kActionNodeIdOffset                  = acc::off::Kotor2Only(0x0);
+const size_t kActionNodeParamTypesOffset          = acc::off::Kotor2Only(0x4);
+const size_t kActionNodeParamsOffset              = acc::off::Kotor2Only(0x38);
+const size_t kActionNodeParamCount                = 13;
+const uint32_t kActionParamTypeObject             = 3;
+const uint32_t kActionIdAttack                    = 12;
+
 // K2 column witnessed in the K2 CombatRound GFF saver 0x00592310 (Timer
 // 0xa94, RoundLength 0xa9c, CurrentAttack byte 0xabc, Engaged 0xb08 — a
 // uniform +0x150 on this block), the loader 0x00592840 (SchedActionList

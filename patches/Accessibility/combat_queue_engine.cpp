@@ -147,6 +147,42 @@ int ReadOuterQueueSize(void* serverCreature) {
     return ListCount(internal);
 }
 
+uint32_t LeaderAttackOrderTarget() {
+    if (!acc::game::IsKotor2()) return 0;
+    void* internal = nullptr;
+    void* node     = nullptr;
+    if (!acc::engine::TryReadPtr(acc::engine::GetPlayerServerCreature(),
+                                 kObjectActionNodesOffset, &internal) ||
+        !internal ||
+        !acc::engine::TryReadPtr(internal, kListInternalHeadOffset, &node)) {
+        return 0;
+    }
+    for (int walked = 0; node && walked < kMaxQueueWalk; ++walked) {
+        void*    action = nullptr;
+        uint32_t id     = 0;
+        if (!acc::engine::TryReadPtr(node, kLinkedListNodeDataOff, &action) ||
+            !acc::engine::TryReadU32(action, kActionNodeIdOffset, &id)) {
+            return 0;
+        }
+        if (id == kActionIdAttack) {
+            for (size_t i = 0; i < kActionNodeParamCount; ++i) {
+                uint32_t type   = 0;
+                uint32_t object = 0;
+                if (acc::engine::TryReadU32(action, kActionNodeParamTypesOffset + 4 * i,
+                                            &type) &&
+                    type == kActionParamTypeObject &&
+                    acc::engine::TryReadU32(action, kActionNodeParamsOffset + 4 * i,
+                                            &object)) {
+                    return object;
+                }
+            }
+            return 0;
+        }
+        if (!acc::engine::TryReadPtr(node, kLinkedListNodeNextOff, &node)) return 0;
+    }
+    return 0;
+}
+
 bool LeaderIsAttacking(uint32_t targetId) {
     if (targetId == 0) return false;
     void* round = ReadCombatRound(acc::engine::GetPlayerServerCreature());

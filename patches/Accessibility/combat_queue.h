@@ -112,6 +112,12 @@ void PollWin32Hotkey();
 // attacking..." once, until it attacks again or combat ends.
 void TickIdleNotice();
 
+// The server id of the object the controlled character is ordered to attack:
+// the attack in its AI action queue, which holds the order from the moment it
+// is given. The combat round holds it only once the character is in range.
+// 0 without such an order, and in KOTOR 1, whose action node is not established.
+uint32_t LeaderAttackOrderTarget();
+
 // True when the controlled character's first queued combat action targets
 // `targetId` (client or server id; the high bit is ignored). For R: pressing
 // it again while already attacking that target adds nothing.

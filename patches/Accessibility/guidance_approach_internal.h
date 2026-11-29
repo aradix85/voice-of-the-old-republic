@@ -49,6 +49,8 @@ struct ApproachState {
     // note on ApproachArm::useHandle), and its one-shot latch.
     uint32_t      useHandle     = 0;
     bool          useReissued   = false;
+    // The rescue walk replaces an attack: order it again on arrival.
+    bool          attackAgain   = false;
     // The walk to the floor nearest the target (TryFloorNearestTarget) is
     // one-shot per arm.
     bool          floorTried    = false;
@@ -143,6 +145,12 @@ bool UseNeverLanded();
 // one behind a turn-back zone. `why` goes to the log. True when the first hop
 // is in flight.
 bool TryRouteWalk(const Vector& tgt, const char* why);
+// With no approach in flight: the engine keeps re-planning the leader's attack
+// on the target and the PC stands still, so it cannot path there (its path
+// file may not reach the spot: boarders in the Ebon Hawk's port dormitory in
+// KOTOR 2's 005EBO). Walks the mod's own route up to the target and orders
+// the attack again on arrival.
+void TickUnreachableAttack();
 // Turn-back zones (turnback_zones.h).
 // A conversation ended the approach: when nobody speaks it, the target is
 // still far and the PC stands on or beside a script trigger, that trigger

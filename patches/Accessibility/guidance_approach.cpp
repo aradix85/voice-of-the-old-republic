@@ -115,6 +115,7 @@ void ArmApproach(const ApproachArm& arm) {
     g_st.talkOrUse     = arm.isDialog || IsTalkOrUseTarget(arm.targetObj);
     g_st.speakBlocked  = arm.speakBlocked;
     g_st.useHandle     = arm.useHandle;
+    g_st.attackAgain   = arm.attackAgain;
     g_st.leavesArea    = arm.leavesArea;
     // Snapshot any bark already showing so a lingering ambient bubble can't
     // instantly disarm a fresh walk; only a bark that *surfaces* after arm
@@ -152,6 +153,7 @@ void TickApproach() {
     TickHandStep();
     if (!g_st.active) {
         TickTurnbackResume();
+        TickUnreachableAttack();
         return;
     }
     DWORD now = GetTickCount();

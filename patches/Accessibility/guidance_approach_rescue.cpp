@@ -3,6 +3,7 @@
 
 #include "guidance_approach_internal.h"
 
+#include "combat_queue.h"       // LeaderAttackOrderTarget
 #include "deadly_triggers.h"
 #include "dialog_speech.h"      // ConversationHasSpeaker
 #include "engine_area.h"
@@ -344,7 +345,88 @@ bool RuleUnreachableTarget(const char* text) {
     return SpeakClosedDoor(ClosedDoorBy(tgt, slot.obj), text);
 }
 
+// An attack the engine cannot path to is put back in the action queue for as
+// long as it stays ordered: the queue depth changes 8 to 9 times a second and
+// the PC stands still (measured in KOTOR 2's 005EBO, three boarders in the
+// port dormitory, where the area's path file has no point). A fight that goes
+// on changes the depth less than once a second. The engine's "Unable to reach
+// target!" is no signal: it came with some of those orders and not with others.
+// The combat round is no source for the target either: it stays empty until
+// the PC is in range.
+constexpr DWORD kReplanWindowMs  = 2000;
+constexpr int   kReplanChanges   = 10;     // in one window
+constexpr float kReplanMovedM    = 0.5f;   // further than this is a walk that goes
+constexpr DWORD kReplanGuardMs   = 15000;  // per target, between two route walks
+
+struct ReplanWatch {
+    DWORD  since     = 0;
+    int    changes   = 0;
+    int    lastDepth = 0;
+    Vector at        = {0.0f, 0.0f, 0.0f};
+};
+ReplanWatch g_replan;
+uint32_t    g_replanHandle = 0;
+DWORD       g_replanAt     = 0;
+
+// True once per window in which the queue was re-planned all along and the
+// PC did not move.
+bool ReplanLoopSeen() {
+    Vector pc;
+    if (acc::engine::WorldIsPaused() || !acc::engine::GetPlayerPosition(pc)) {
+        g_replan = {};
+        return false;
+    }
+    const DWORD now   = GetTickCount();
+    const int   depth = acc::engine::GetPlayerActionQueueDepth();
+    if (g_replan.since == 0) {
+        g_replan = {now, 0, depth, pc};
+        return false;
+    }
+    if (depth != g_replan.lastDepth) {
+        ++g_replan.changes;
+        g_replan.lastDepth = depth;
+    }
+    if (now - g_replan.since < kReplanWindowMs) return false;
+    const bool seen = g_replan.changes >= kReplanChanges &&
+                      DistXY(pc, g_replan.at) < kReplanMovedM;
+    g_replan = {};
+    return seen;
+}
+
 }  // namespace
+
+void TickUnreachableAttack() {
+    if (!ReplanLoopSeen()) return;
+    // The target of the order itself, not the narrated one: the engine moves
+    // its own focus to another enemy a moment after the order.
+    const uint32_t handle = acc::combat::queue::LeaderAttackOrderTarget();
+    void* target = acc::engine::ResolveServerObjectHandle(handle);
+    if (!target || !acc::examine_view::IsHostileCreature(target)) return;
+    const DWORD now = GetTickCount();
+    if (handle == g_replanHandle && now - g_replanAt < kReplanGuardMs) return;
+    g_replanHandle = handle;
+    g_replanAt     = now;
+
+    ApproachArm arm;
+    arm.owner        = ApproachOwner::Interact;
+    arm.targetObj    = target;
+    arm.speakBlocked = false;   // "way blocked" is no news in a fight
+    arm.attackAgain  = true;
+    acc::engine::GetObjectName(target, arm.name, sizeof(arm.name));
+    acclog::Write("Approach", "the engine re-plans the attack on [%s] (handle 0x%08x) "
+        "and the PC stands still: walking the mod's own route", arm.name, handle);
+    ArmApproach(arm);
+    Vector tgt;
+    if (!ResolveTargetPos(tgt) ||
+        !TryRouteWalk(tgt, "the engine re-plans an attack it cannot path to")) {
+        acclog::Write("Approach", "the engine cannot path to [%s] and the mod has no "
+            "route to it either", g_st.name);
+        EndApproach(ApproachOutcome::Other);
+        return;
+    }
+    acc::speech::Speak(acc::strings::Get(acc::strings::Id::GuidanceTryingAnotherWay),
+                       /*interrupt=*/false);
+}
 
 void RegisterMsgRule() {
     acc::msg::Router::Instance().AddRule("UnreachableTarget", RuleUnreachableTarget);
@@ -579,8 +661,9 @@ bool TryReissueUse(float gap) {
 
     // A talk that needed the rescue walk: the conversation it asked for never
     // opened, so ask again from here through the same Enter pipeline. Guarded
-    // per target so an unreachable speaker cannot loop.
-    if (g_st.useHandle == 0 && g_st.isDialog && g_st.targetObj) {
+    // per target so an unreachable speaker cannot loop. An attack the route
+    // walk replaced is ordered again the same way.
+    if (g_st.useHandle == 0 && (g_st.isDialog || g_st.attackAgain) && g_st.targetObj) {
         const uint32_t h   = acc::engine::GetObjectHandle(g_st.targetObj);
         const DWORD    now = GetTickCount();
         if (h == 0 || (h == g_refireHandle && now - g_refireAt < kRefireGuardMs)) {
@@ -591,7 +674,8 @@ bool TryReissueUse(float gap) {
         g_refireAt       = now;
         void* obj = g_st.targetObj;
         acclog::Write("Approach", "arrived after rescue walk (gap %.2fm) — "
-            "talking again handle=0x%08x name=[%s]", gap, h, g_st.name);
+            "%s again handle=0x%08x name=[%s]", gap,
+            g_st.attackAgain ? "attacking" : "talking", h, g_st.name);
         EndApproach(ApproachOutcome::Other);
         acc::interact::DispatchInteract(obj, h, /*forceRadial=*/false);
         return true;
