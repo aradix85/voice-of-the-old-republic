@@ -328,9 +328,15 @@ void TickApproach() {
     const float gap     = DistXY(tgt, pos);
     const float reachSq = g_st.movedSinceArm ? kReachedMSq : kStoodStillMSq;
     if (gap * gap <= reachSq) {
+        // A wall between the PC and the target is no reach, however near: the
+        // act cannot have landed across it (a container against the far side
+        // of a corridor's wall, 2.2 m off). A walk that ran may have stopped
+        // before a desk or a counter, whose edge is a wall to the floor plan
+        // too, so the steps for that case still run.
+        const bool sees = SeesTargetFrom(pos, tgt);
         // Arrived after a coordinate-walk retry — the use it displaced still
         // owes the player its result. Fire it before calling this settled.
-        if (TryReissueUse(gap)) return;
+        if ((sees || g_st.movedSinceArm) && TryReissueUse(gap)) return;
         // Settled, yet the use is still queued: the use point is out of
         // reach from this side. Go to where the floor comes nearest to the
         // target, and say so when even that leaves the use undone.
@@ -339,15 +345,20 @@ void TickApproach() {
             OnBlocked(now - g_st.progressAt);
             return;
         }
-        acclog::Write("Approach", "settled within reach (stalled %lums, gap %.2fm, "
-            "moved=%d) — disarm, no nag",
-            static_cast<unsigned long>(now - g_st.progressAt), gap,
-            g_st.movedSinceArm ? 1 : 0);
-        // Within reach as the crow flies, with a closed door in between: the
-        // act did not land and nothing else says why.
-        SpeakClosedDoorBetween(pos, tgt);
-        EndApproach(ApproachOutcome::Arrived);
-        return;
+        if (sees) {
+            acclog::Write("Approach", "settled within reach (stalled %lums, gap %.2fm, "
+                "moved=%d) — disarm, no nag",
+                static_cast<unsigned long>(now - g_st.progressAt), gap,
+                g_st.movedSinceArm ? 1 : 0);
+            // Within reach as the crow flies, with a closed door in between:
+            // the act did not land and nothing else says why.
+            SpeakClosedDoorBetween(pos, tgt);
+            EndApproach(ApproachOutcome::Arrived);
+            return;
+        }
+        acclog::Write("Approach", "stalled %.2fm from the target with a wall in "
+            "between (moved=%d): not within reach name=[%s]", gap,
+            g_st.movedSinceArm ? 1 : 0, g_st.name);
     }
     // Out of reach and stalled. A walk that never started gets a coordinate
     // retry and then sidesteps before anything calls it blocked.

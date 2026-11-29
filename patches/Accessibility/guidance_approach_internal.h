@@ -175,6 +175,9 @@ void TickTurnbackResume();
 // then the act's own answer), or this spot stopped the same walk a moment
 // ago.
 bool ResumeAfterNoticeOnTheWay();
+// No wall of the area between `pos` and the side of the target that faces it
+// (stand_spot.h: SeesTarget).
+bool SeesTargetFrom(const Vector& pos, const Vector& tgt);
 // The walk is done with the hop it is on, standing at `pos` within `nearM` of
 // its point (route_hops.h: HopDone, against the area's walls).
 bool RouteHopDone(const Vector& pos, float nearM);

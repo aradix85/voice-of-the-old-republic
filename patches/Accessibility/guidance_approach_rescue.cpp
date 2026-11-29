@@ -940,6 +940,13 @@ bool ResumeAfterNoticeOnTheWay() {
     return true;
 }
 
+bool SeesTargetFrom(const Vector& pos, const Vector& tgt) {
+    // Without a wall cache nothing stands in between.
+    WallSet set{nullptr, 0};
+    acc::spatial::wall_surfaces::GetCachedWalls(set.walls, set.count);
+    return SeesTarget(FloorQueryOver(set), pos, tgt);
+}
+
 bool RouteHopDone(const Vector& pos, float nearM) {
     // Without a wall cache every way is open, and the distance decides.
     WallSet set{nullptr, 0};
