@@ -712,13 +712,17 @@ namespace {
 bool StartRouteHop() {
     MarkWalkStart();
     if (!acc::guidance::WalkTo(g_st.route[g_st.routeAt])) return false;
+    g_st.routeMoved    = g_st.routeMoved || g_st.movedSinceArm;
     g_st.movedSinceArm = false;
     RestartStallWindow();
     return true;
 }
 
+// The verdicts after the route judge the whole walk: one that walked any hop
+// is a walk that ran, also when its last hop never started.
 void EndRoute(const char* why) {
-    g_st.routing = false;
+    g_st.routing       = false;
+    g_st.movedSinceArm = g_st.movedSinceArm || g_st.routeMoved;
     acclog::Write("Approach", "route walk: over at hop %d/%d (%s) name=[%s]",
                   g_st.routeAt + 1, g_st.routeCount, why, g_st.name);
 }

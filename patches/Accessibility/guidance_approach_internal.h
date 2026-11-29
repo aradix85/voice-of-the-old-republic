@@ -70,13 +70,14 @@ struct ApproachState {
     bool          handStepped   = false;
 
     // Route walk (TryRouteWalk): the mod's own path to the target, cut into
-    // short hops; the hop being walked, how often it was started again, and
-    // the one-shot latch.
+    // short hops; the hop being walked, how often it was started again,
+    // whether an earlier hop moved the PC, and the one-shot latch.
     Vector        route[kRouteMax] = {};
     int           routeCount    = 0;
     int           routeAt       = 0;
     int           routeRetries  = 0;
     bool          routing       = false;
+    bool          routeMoved    = false;
     bool          routeTried    = false;
 
     // Where the current walk (the first, the coordinate retry or a re-walk)
