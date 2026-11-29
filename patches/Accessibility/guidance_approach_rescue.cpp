@@ -44,7 +44,13 @@ constexpr float kReissueUseMSq = 16.0f;
 // Sidestep rescue. When even the coordinate retry leaves the PC rooted, the
 // usual cause is creatures packed around it (the beaten duelists round Ajuur
 // in the Taris cantina): the engine's planner will not start a path that
-// begins inside their collision, and a short step aside frees it.
+// begins inside their collision, and a short step aside frees it. A step that
+// moved the PC while the walk to the target still does not start rules the
+// crowd out: what the engine refuses is the way or its end, and the mod's own
+// path is next. In KOTOR 2's Czerka offices Jana Lorso stands inside a desk,
+// a placeable the floor plan does not hold, and the engine starts no walk to
+// a point in it: three steps and a step by hand, each of which moved the PC,
+// took fourteen seconds before the route walk went (2026-11-29).
 constexpr float kSidestepDist   = 2.0f;  // metres per sidestep
 constexpr float kObstacleRadius = 3.5f;  // creatures this close shape the step
 constexpr float kInTheWayRadius = 2.5f;  // named in the final blocked line
@@ -481,7 +487,7 @@ bool TryCoordinateWalkRetry(const Vector& tgt) {
 // kSidestepMax). Returns true when a sidestep is in flight.
 bool TrySidestep(const Vector& tgt) {
     if (!g_st.coordRetried) return false;
-    if (g_st.sidestepTries >= kSidestepMax) return false;
+    if (g_st.sidestepTries >= kSidestepMax || g_st.steppedFree) return false;
     Vector pc;
     if (!acc::engine::GetPlayerPosition(pc)) return false;
     if (g_st.haveWalkStart && DistXY(pc, g_st.walkStartPos) > kRootedMaxM) {
@@ -556,7 +562,7 @@ void TickHandStep() {
 }
 
 bool TryHandStep(const Vector& tgt) {
-    if (g_st.handStepped || g_handKey != 0) return false;
+    if (g_st.handStepped || g_st.steppedFree || g_handKey != 0) return false;
     if (!acc::hotkeys::IsForegroundGame()) return false;
     Vector pc;
     float  camYaw = 0.0f;
@@ -634,7 +640,8 @@ bool TryHandStep(const Vector& tgt) {
 // The sidestep landed (or got partway): walk to the target again. The re-walk
 // counts as a fresh start, so a PC that stays rooted is caught again.
 void ResumeAfterSidestep() {
-    g_st.stepping = false;
+    g_st.stepping    = false;
+    g_st.steppedFree = true;
     Vector tgt;
     MarkWalkStart();
     if (!ResolveTargetPos(tgt) || !acc::guidance::WalkTo(RescueDestination(tgt))) {

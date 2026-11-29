@@ -68,6 +68,9 @@ struct ApproachState {
     float         triedYaw[kSidestepMax] = {};
     // The step by movement key (TryHandStep) is one-shot per arm.
     bool          handStepped   = false;
+    // A step aside moved the PC: the engine starts walks from where it stands,
+    // so nobody hems it in and another step cures nothing.
+    bool          steppedFree   = false;
 
     // Route walk (TryRouteWalk): the mod's own path to the target, cut into
     // short hops; the hop being walked, how often it was started again,
