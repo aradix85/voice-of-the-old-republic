@@ -61,7 +61,7 @@ constexpr float kFrontOfTargetM = 1.8f;  // rescue walks stop this far in front
 constexpr DWORD kRefireGuardMs  = 20000; // one talk re-fire per target per 20 s
 
 // Route walk: a hop this long the engine starts where it refuses the whole
-// walk, and a hop that stalls is halved this often in a row.
+// walk, and this often in a row a hop that stalls is halved or passed over.
 constexpr float kRouteHopM       = 5.0f;
 constexpr int   kRouteHopRetries = 2;
 
@@ -977,18 +977,31 @@ bool NextRouteHop() {
 // half. KOTOR 2 starts no straight walk that ends two rooms on: on Peragus,
 // to the lift, three starts of 4.7 m from the corridor through a second room
 // into the lift's never moved; from 3.1 m, one room nearer, the walk went.
+// A hop that ran and stopped short of its point, too near to cut, is left for
+// the next one: somebody stands on the point. In KOTOR 2's Czerka offices a
+// companion who had followed the PC stood 0.9 m from the first hop's point,
+// the walk stopped 1.53 m short of it, and that ended the whole route
+// (2026-11-29).
 bool RetryRouteHop() {
     Vector pc;
-    if (g_st.routeRetries >= kRouteHopRetries ||
-        !acc::engine::GetPlayerPosition(pc) ||
-        !HalveHop(g_st.route, g_st.routeCount, kRouteMax, g_st.routeAt, pc, kHopNearM)) {
+    if (g_st.routeRetries >= kRouteHopRetries || !acc::engine::GetPlayerPosition(pc)) {
+        EndRoute("the hop keeps stalling");
+        return false;
+    }
+    if (HalveHop(g_st.route, g_st.routeCount, kRouteMax, g_st.routeAt, pc, kHopNearM)) {
+        acclog::Write("Approach", "route walk: hop %d/%d does not start; halved to "
+            "(%.2f,%.2f) name=[%s]", g_st.routeAt + 1, g_st.routeCount,
+            g_st.route[g_st.routeAt].x, g_st.route[g_st.routeAt].y, g_st.name);
+    } else if (g_st.movedSinceArm && g_st.routeAt + 1 < g_st.routeCount) {
+        acclog::Write("Approach", "route walk: hop %d/%d ran and stopped %.2fm short "
+            "of its point; on to the next name=[%s]", g_st.routeAt + 1, g_st.routeCount,
+            DistXY(g_st.route[g_st.routeAt], pc), g_st.name);
+        ++g_st.routeAt;
+    } else {
         EndRoute("the hop keeps stalling");
         return false;
     }
     ++g_st.routeRetries;
-    acclog::Write("Approach", "route walk: hop %d/%d does not start; halved to "
-        "(%.2f,%.2f) name=[%s]", g_st.routeAt + 1, g_st.routeCount,
-        g_st.route[g_st.routeAt].x, g_st.route[g_st.routeAt].y, g_st.name);
     if (StartRouteHop()) return true;
     EndRoute("the hop would not queue again");
     return false;
