@@ -300,6 +300,10 @@ installer, as the pre-release `bridge-latest`.
 - KOTOR 2: a hint box that opens during a walk through a door no longer
   makes the mod say "Walking" and "Open Door" over and over; the walk goes
   on when the box is closed.
+- KOTOR 2: Enter on someone behind a desk walks there in one press, also
+  with a companion standing on the way.
+- A walk through several rooms that gives up says "way blocked", with where
+  the target is.
 - KOTOR 2: Escape in an options screen presses its Close button.
 - KOTOR 2: a slider changed with Left and Right keeps its new value.
 - KOTOR 2: visited regions and what was found are kept in the save while a
@@ -1323,6 +1327,26 @@ witnesses are at the declarations.
   which started the walk again, which the box ended again: 658 times
   "Walking: Lab Station" and "Open Door" in eighteen seconds, until Escape
   closed the box.
+- A step aside that moved you ends the stepping. In KOTOR 2's Czerka offices
+  Jana Lorso stands inside a desk, a piece of furniture the mod's floor plan
+  does not hold: the game starts no walk to a point in it, not for its own
+  talk either, while a walk to the floor before the desk runs all ninety
+  metres from the entrance at once. The mod took the refusal for a crowd
+  round you, because companions stood within 2.5 metres, and stepped aside
+  three times and once by hand, fourteen seconds, before it walked its own
+  path. A step that moves you shows that nobody hems you in, so the mod's own
+  path now comes after the first one: six seconds after Enter, and its last
+  stretch stops at the desk, where the conversation opens.
+- A stretch of the mod's own path that stops short of an occupied point goes
+  on to the next. From that entrance a companion stood 0.9 metres from the
+  end of the first stretch, the walk stopped 1.53 metres short of it, too
+  near to cut the stretch in two, and that ended the whole path.
+- A walk through several rooms that gives up says so, by the target. One
+  whose step made no progress stopped in silence, and one whose step was
+  blocked said "way blocked" with the distance and direction of that step's
+  own point under the target's name ("Jana Lorso, 7 metres, Southwest", with
+  her 25 metres away). It now says "way blocked" with where the
+  target itself is.
 
 <h3>Bridge:</h3>
 
