@@ -42,20 +42,29 @@ struct Face {
     int    material;   // -1 when the mesh has none
 };
 
-bool ReadRoomMesh(void* surfaceMesh, RoomMesh* m) {
-    if (!surfaceMesh) return false;
-    auto* base = static_cast<unsigned char*>(surfaceMesh);
+// The CSWCollisionMesh every surface mesh starts with; no adjacency.
+bool ReadCollisionMesh(void* mesh, RoomMesh* m) {
+    if (!mesh) return false;
+    auto* base = static_cast<unsigned char*>(mesh);
     __try {
-        m->surfaceMesh = surfaceMesh;
+        m->surfaceMesh = mesh;
         m->vertices  = *reinterpret_cast<Vector**>(base + kCollisionMeshVerticesOffset);
         m->faceCount = *reinterpret_cast<uint32_t*>(base + kCollisionMeshFaceCountOffset);
         m->faces     = *reinterpret_cast<unsigned char**>(base + kCollisionMeshFacesOffset);
-        m->adjacency = *reinterpret_cast<int**>(base + kSurfaceMeshAdjacenciesOffset);
+        m->adjacency = nullptr;
         m->materials = *reinterpret_cast<uint32_t**>(base + kCollisionMeshMaterialsOffset);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }
     return m->vertices && m->faces && m->faceCount > 0;
+}
+
+bool ReadRoomMesh(void* surfaceMesh, RoomMesh* m) {
+    if (!ReadCollisionMesh(surfaceMesh, m)) return false;
+    void* adjacency = nullptr;
+    if (!TryReadPtr(surfaceMesh, kSurfaceMeshAdjacenciesOffset, &adjacency)) return false;
+    m->adjacency = static_cast<int*>(adjacency);
+    return true;
 }
 
 // CCollisionMesh::LocalToWorld. On a fault the local point stays, which is
