@@ -194,4 +194,19 @@ int BuildAreaFloorCache(void* area, FloorTri* outBuf, int maxTris) {
     return total;
 }
 
+int ReadPlaceableFootprint(void* placeable, FloorTri* outBuf, int maxTris) {
+    if (!placeable || !outBuf || maxTris <= 0) return 0;
+    void* mesh = static_cast<unsigned char*>(placeable) + kPlaceableSurfaceMeshOffset;
+    RoomMesh m{};
+    if (!ReadCollisionMesh(mesh, &m)) return 0;
+    if (m.faceCount > static_cast<uint32_t>(maxTris)) return -1;
+    int total = 0;
+    Face face;
+    for (uint32_t f = 0; f < m.faceCount; ++f) {
+        if (!ReadFace(m, f, &face) || IsWalkableMaterial(face.material)) continue;
+        outBuf[total++] = FloorTri{face.corner[0], face.corner[1], face.corner[2], face.material};
+    }
+    return total;
+}
+
 }  // namespace acc::engine

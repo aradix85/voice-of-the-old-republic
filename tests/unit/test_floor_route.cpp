@@ -7,6 +7,8 @@
 #include "floor_world.h"
 
 using acc::guidance::FindFloorRoute;
+using acc::guidance::RoundObstacles;
+using acc::guidance::WideClear;
 using floor_world::Ask;
 using floor_world::FloorUnder;
 using floor_world::NoWallBetween;
@@ -35,7 +37,106 @@ World TwoRooms() {
     return w;
 }
 
+void AddBox(World& w, float x0, float y0, float x1, float y1) {
+    w.walls.push_back(Wall{Vector{x0, y0, 0}, Vector{x1, y0, 0}});
+    w.walls.push_back(Wall{Vector{x1, y0, 0}, Vector{x1, y1, 0}});
+    w.walls.push_back(Wall{Vector{x1, y1, 0}, Vector{x0, y1, 0}});
+    w.walls.push_back(Wall{Vector{x0, y1, 0}, Vector{x0, y0, 0}});
+}
+
+// The north end of the hangar of KOTOR 2's 232tel: open floor, and the six
+// crates that stand across the mouth of the corridor to the control room (the
+// bounds of their collision meshes), with a gap of 2.3 m at x 67.3 to 69.5.
+World HangarCrates() {
+    World w;
+    w.floor = {Rect{50, 85, 85, 130}};
+    AddBox(w, 65.50f, 117.64f, 67.26f, 119.20f);
+    AddBox(w, 65.34f, 116.27f, 66.88f, 117.56f);
+    AddBox(w, 70.20f, 116.22f, 72.16f, 118.23f);
+    AddBox(w, 69.53f, 118.07f, 71.17f, 119.48f);
+    AddBox(w, 63.44f, 116.00f, 65.20f, 117.55f);
+    AddBox(w, 61.66f, 116.33f, 63.36f, 117.82f);
+    return w;
+}
+
+// Every leg of the way keeps a creature's width off the crates. With
+// `startsBeside` the first leg only has to cross none: it leaves a spot that
+// stands nearer a crate than that width.
+void CheckKeepsOff(World& crates, const Vector& from, const std::vector<Vector>& way,
+                   bool startsBeside = false) {
+    Vector at = from;
+    for (size_t i = 0; i < way.size(); ++i) {
+        if (i == 0 && startsBeside) {
+            CHECK(NoWallBetween(at, way[i], &crates));
+        } else {
+            CHECK(WideClear(Ask(crates), at, way[i]));
+        }
+        at = way[i];
+    }
+}
+
 }  // namespace
+
+TEST_CASE("A leg that keeps off the furniture stays one leg") {
+    World crates = HangarCrates();
+    const Vector from{68.4f, 114.5f, 6.9f}, to{68.4f, 121.5f, 6.9f};   // the walk the game made
+    std::vector<Vector> way;
+    CHECK(RoundObstacles(Ask(crates), Ask(crates), from, to, way));
+    REQUIRE(way.size() == 1);
+    CHECK(way[0].y == doctest::Approx(121.5f));
+}
+
+TEST_CASE("A leg that grazes a crate goes through the middle of the gap") {
+    World crates = HangarCrates();
+    // The hop the game would not start: 0.25 m from the crate west of the gap.
+    const Vector from{66.9f, 115.6f, 6.9f}, to{68.49f, 119.92f, 6.9f};
+    REQUIRE_FALSE(WideClear(Ask(crates), from, to));
+    std::vector<Vector> way;
+    CHECK(RoundObstacles(Ask(crates), Ask(crates), from, to, way));
+    REQUIRE(way.size() >= 2);
+    CHECK(way.back().x == doctest::Approx(68.49f));
+    CHECK(way.back().y == doctest::Approx(119.92f));
+    // The start stands 0.67 m from the corner of a crate.
+    CheckKeepsOff(crates, from, way, /*startsBeside=*/true);
+}
+
+TEST_CASE("A long leg is left as it is but for the stretch by the crates") {
+    World crates = HangarCrates();
+    const Vector from{55.4f, 90.5f, 6.9f}, to{68.49f, 119.92f, 6.9f};   // 32 m across the hangar
+    std::vector<Vector> way;
+    CHECK(RoundObstacles(Ask(crates), Ask(crates), from, to, way));
+    REQUIRE(way.size() >= 3);
+    CHECK(way.back().y == doctest::Approx(119.92f));
+    CheckKeepsOff(crates, from, way);
+    // The first corner lies on the leg itself, where the way leaves it.
+    const float t = (way[0].y - from.y) / (to.y - from.y);
+    CHECK(way[0].x == doctest::Approx(from.x + (to.x - from.x) * t).epsilon(0.001));
+    CHECK(way[0].y > 110.0f);
+}
+
+TEST_CASE("A leg straight through a crate goes round it") {
+    World crates = HangarCrates();
+    const Vector from{66.4f, 113.0f, 6.9f}, to{66.4f, 122.0f, 6.9f};
+    std::vector<Vector> way;
+    CHECK(RoundObstacles(Ask(crates), Ask(crates), from, to, way));
+    CHECK(way.back().y == doctest::Approx(122.0f));
+    CheckKeepsOff(crates, from, way);
+}
+
+TEST_CASE("A crate with no way round leaves the leg straight and says so") {
+    // A corridor two metres wide with a crate across all of it.
+    World all;
+    all.floor = {Rect{0, 0, 2, 20}};
+    all.walls = {Wall{Vector{0, 0, 0}, Vector{0, 20, 0}}, Wall{Vector{2, 0, 0}, Vector{2, 20, 0}}};
+    World crate;
+    crate.floor = all.floor;
+    AddBox(crate, 0.0f, 9.0f, 2.0f, 11.0f);
+    AddBox(all, 0.0f, 9.0f, 2.0f, 11.0f);
+    std::vector<Vector> way;
+    CHECK_FALSE(RoundObstacles(Ask(all), Ask(crate), Vector{1, 2, 0}, Vector{1, 18, 0}, way));
+    REQUIRE(way.size() == 1);
+    CHECK(way[0].y == doctest::Approx(18.0f));
+}
 
 TEST_CASE("Open floor between the ends is one straight leg") {
     World world = TwoRooms();

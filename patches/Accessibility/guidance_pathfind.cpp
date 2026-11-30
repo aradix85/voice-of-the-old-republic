@@ -8,6 +8,8 @@
 #include "engine_area.h"                // WallEdge, SegmentCrossesWalkmesh
 #include "engine_navgraph.h"            // shared snapshot helpers
 #include "floor_route.h"
+#include "furniture_footprints.h"
+#include "furniture_scan.h"
 #include "log.h"
 #include "spatial_wall_surfaces.h"    // GetCachedWalls
 #include "turnback_zones.h"
@@ -148,18 +150,36 @@ bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls,
 // long way; its ends (from the player to the first node, from the last node
 // to the goal) lie where it has no node, and a path file can miss a whole
 // room: KOTOR 2's 005EBO has no point in the Ebon Hawk's port dormitory,
-// where three boarders are put down. Returns how many legs still cross a wall.
+// where three boarders are put down. A leg that crosses no wall is led round
+// the furniture it crosses or grazes (furniture_footprints.h), whose sides
+// `furniture` holds. Returns how many legs still cross a wall.
 int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints,
-                     const acc::engine::WallEdge* walls, int wallCount) {
-    WallSet set{walls, wallCount};   // the zones' outlines among them
-    const FloorQuery query = FloorQueryOver(set);
+                     const acc::engine::WallEdge* walls, int wallCount,
+                     const std::vector<acc::engine::WallEdge>& furniture) {
+    std::vector<acc::engine::WallEdge> everything(walls, walls + wallCount);
+    everything.insert(everything.end(), furniture.begin(), furniture.end());
+    WallSet wallSet{walls, wallCount};   // the zones' outlines among them
+    WallSet allSet{everything.data(), static_cast<int>(everything.size())};
+    WallSet furnitureSet{furniture.data(), static_cast<int>(furniture.size())};
+    const FloorQuery wallQuery      = FloorQueryOver(wallSet);
+    const FloorQuery query          = FloorQueryOver(allSet);
+    const FloorQuery furnitureQuery = FloorQueryOver(furnitureSet);
     std::vector<Vector> out;
     out.reserve(waypoints.size());
     int blocked = 0;
     Vector from = start;
     for (const Vector& to : waypoints) {
-        if (query.clear(from, to, query.ctx)) {
-            out.push_back(to);
+        if (wallQuery.clear(from, to, wallQuery.ctx)) {
+            const size_t before = out.size();
+            const DWORD  began  = GetTickCount();
+            const bool   round  = RoundObstacles(query, furnitureQuery, from, to, out);
+            if (!round || out.size() - before > 1) {
+                acclog::Write("Pathfind", "Floor: the leg (%.2f,%.2f) -> (%.2f,%.2f) passes "
+                              "furniture; %zu leg(s) now%s, searched in %lu ms",
+                              from.x, from.y, to.x, to.y, out.size() - before,
+                              round ? "" : ", and the floor has no way round some of it",
+                              GetTickCount() - began);
+            }
             from = to;
             continue;
         }
@@ -275,6 +295,12 @@ bool ComputePath(void* area,
     std::vector<acc::engine::WallEdge> zoneWalls;
     acc::guidance::turnback::AppendWalls(start, goal, zoneWalls);
     const bool haveZones = !zoneWalls.empty();
+
+    // The furniture stands on floor the graph's links and the walls know
+    // nothing of: the legs of the finished way are led round it.
+    acc::guidance::furniture::Refresh(area);
+    std::vector<acc::engine::WallEdge> furniture;
+    acc::guidance::furniture::AppendWalls(start, goal, furniture);
     std::vector<acc::engine::WallEdge> wallsAndZones;
     if (haveZones) {
         if (haveWalls) wallsAndZones.assign(walls, walls + wallCount);
@@ -305,7 +331,7 @@ bool ComputePath(void* area,
             return false;
         }
         outWaypoints.push_back(goal);
-        if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount);
+        if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount, furniture);
         acclog::Write("Pathfind", "ComputePath: start/goal share node %d "
                       "(%zu waypoint(s))", startNode, outWaypoints.size());
         if (failure) *failure = PathFailure::None;
@@ -346,7 +372,7 @@ bool ComputePath(void* area,
             // are on separate islands. They can still share a floor.
             outWaypoints.push_back(goal);
             if (haveWalls &&
-                FloorBlockedLegs(start, outWaypoints, walls, wallCount) == 0) {
+                FloorBlockedLegs(start, outWaypoints, walls, wallCount, furniture) == 0) {
                 acclog::Write("Pathfind", "ComputePath: open set exhausted "
                               "(expanded=%d); the floor joins the two in %zu leg(s)",
                               expanded, outWaypoints.size());
@@ -541,8 +567,8 @@ bool ComputePath(void* area,
     }
 
     // What the smoothing had to keep although it crosses a wall goes over the
-    // floor.
-    if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount);
+    // floor, and every other leg round the furniture.
+    if (haveWalls) FloorBlockedLegs(start, outWaypoints, walls, wallCount, furniture);
 
     // A way round a zone that still crosses one (an anchor with no clear
     // node, no walls to smooth against) is no way round.

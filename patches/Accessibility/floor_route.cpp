@@ -19,13 +19,18 @@ constexpr float kShoulderM = 0.5f;
 // The grid the search walks. A quarter of a metre leaves two cells in the
 // middle of a doorway with 1.5 m of floor between the frames.
 constexpr float kCellM = 0.25f;
-// How far round the two ends the search looks: a way that needs a wider
-// detour is the nav graph's job.
-constexpr float kMarginM = 8.0f;
 // A box wider than this costs more than a keypress may: no search.
 constexpr float kMaxSideM = 40.0f;
 // An end hangs on the grid cells this near to it.
 constexpr float kAttachM = 1.0f;
+
+// RoundObstacles: the leg is tried in pieces of this length, and closed
+// pieces with fewer than this many open ones between them are gone round in
+// one. A piece of furniture is a metre or two across, so the way round it
+// lies within a few metres of the leg.
+constexpr float kProbeM       = 1.0f;
+constexpr int   kJoinPieces   = 3;
+constexpr float kRoundMarginM = 3.0f;
 
 }  // namespace
 
@@ -52,16 +57,16 @@ bool Standable(const FloorQuery& q, const Vector& p) {
 }
 
 bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to,
-                    std::vector<Vector>& out) {
+                    std::vector<Vector>& out, float marginM) {
     if (WideClear(q, from, to)) {
         out.push_back(to);
         return true;
     }
 
-    const float minX = (std::min)(from.x, to.x) - kMarginM;
-    const float minY = (std::min)(from.y, to.y) - kMarginM;
-    const float sideX = (std::max)(from.x, to.x) + kMarginM - minX;
-    const float sideY = (std::max)(from.y, to.y) + kMarginM - minY;
+    const float minX = (std::min)(from.x, to.x) - marginM;
+    const float minY = (std::min)(from.y, to.y) - marginM;
+    const float sideX = (std::max)(from.x, to.x) + marginM - minX;
+    const float sideY = (std::max)(from.y, to.y) + marginM - minY;
     if (sideX > kMaxSideM || sideY > kMaxSideM) return false;
     const int w = static_cast<int>(sideX / kCellM) + 1;
     const int h = static_cast<int>(sideY / kCellM) + 1;
@@ -145,6 +150,53 @@ bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to,
         i = far + 1;
     }
     return true;
+}
+
+bool RoundObstacles(const FloorQuery& all, const FloorQuery& obstacles,
+                    const Vector& from, const Vector& to, std::vector<Vector>& out) {
+    if (WideClear(obstacles, from, to)) {
+        out.push_back(to);
+        return true;
+    }
+
+    // Piece i runs from At(i) to At(i + 1).
+    const int n = (std::max)(1, static_cast<int>(std::ceil(DistXY(from, to) / kProbeM)));
+    const auto At = [&](int i) {
+        if (i >= n) return to;
+        const float t = static_cast<float>(i) / static_cast<float>(n);
+        return Vector{from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
+                      from.z + (to.z - from.z) * t};
+    };
+    std::vector<char> open(static_cast<size_t>(n));
+    for (int i = 0; i < n; ++i) open[i] = WideClear(obstacles, At(i), At(i + 1)) ? 1 : 0;
+
+    bool   allRound = true;
+    Vector tail     = from;   // where the way stands so far
+    for (int i = 0; i < n;) {
+        if (open[i]) {
+            ++i;
+            continue;
+        }
+        int last = i;
+        for (int k = i + 1; k < n && k <= last + kJoinPieces; ++k) {
+            if (!open[k]) last = k;
+        }
+        // An open piece on either side gives the search floor to stand on.
+        const int    first = (std::max)(0, i - 1);
+        const int    end   = (std::min)(n, last + 2);
+        const Vector a     = At(first), b = At(end);
+        std::vector<Vector> round;
+        if (FindFloorRoute(all, a, b, round, kRoundMarginM)) {
+            if (DistXY(tail, a) > 1e-3f) out.push_back(a);
+            out.insert(out.end(), round.begin(), round.end());
+            tail = b;
+        } else {
+            allRound = false;
+        }
+        i = end;
+    }
+    if (DistXY(tail, to) > 1e-3f) out.push_back(to);
+    return allRound;
 }
 
 }  // namespace acc::guidance

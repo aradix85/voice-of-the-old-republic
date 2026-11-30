@@ -840,6 +840,15 @@ const size_t kWalkmeshFaceStride               = acc::off::Same(0xc);   // 3 × 
 // (+0x38). Same __thiscall (this, Vector* out, Vector* in) signature.
 const uintptr_t kAddrCollisionMeshLocalToWorld = acc::addr::Pick(0x00596aa0, 0x005EE7B0);
 
+// CSWSPlaceable holds its collision mesh embedded: a CSWPlaceableSurfaceMesh,
+// a CSWCollisionMesh loaded from the model's .pwk. Witnessed in
+// CSWSPlaceable::AddToArea, which loads it, copies the placeable's position
+// to mesh +0x20 and its orientation to mesh +0x38 and asks it for its bounds:
+// KOTOR 1 at 0x005872e7 (lea edi,[esi+0x3a0], bounds 0x00596d10), KOTOR 2 at
+// 0x005f2cc4 (add ecx,0x3f8, bounds 0x005e9a10). Both bounds functions walk
+// vertex_count +0x50 / vertices +0x54 through LocalToWorld.
+const size_t kPlaceableSurfaceMeshOffset = acc::off::Pick(0x3a0, 0x3f8);
+
 namespace acc::engine {
 
 // True when `gameObject`'s trap has been detected by any of the given
@@ -871,5 +880,11 @@ int BuildAreaWallCache(void* area, WallEdge* outBuf, int maxEdges);
 // walkable floor. Returns the discovered count; writes up to maxTris.
 // SEH-guarded per room, same contract as BuildAreaWallCache.
 int BuildAreaFloorCache(void* area, FloorTri* outBuf, int maxTris);
+
+// The floor a placeable takes up: the faces of its collision mesh that nobody
+// walks on, in world space. Returns how many it wrote; 0 for a placeable
+// without such a mesh and on a fault, and -1 for a mesh of more than maxTris
+// faces, which is left unread.
+int ReadPlaceableFootprint(void* placeable, FloorTri* outBuf, int maxTris);
 
 }  // namespace acc::engine
