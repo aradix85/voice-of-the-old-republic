@@ -12,6 +12,9 @@ constexpr const char* kTags[] = {
     // 201tel: "Ithorian Orbital Shuttle" and "Czerka Orbital Shuttle".
     "tr_shuttle_1",
     "tr_shuttle_2",
+    // 232tel: the shuttle in the hangar of the old military base (script
+    // tr_shuttle, conversation shuttle).
+    "tr_shuttle_launch",
 };
 
 }  // namespace
