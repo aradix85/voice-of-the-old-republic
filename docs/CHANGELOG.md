@@ -399,7 +399,7 @@ installer, as the pre-release `bridge-latest`.
   through every room does. A spot the walk cannot get into is left out for
   the rest of the visit. The spots stood in are kept in the save
   (`ACC_ZONE_<area>`); in an area explored with an earlier build, the spots
-  count as new until you cross them. Not tested in the game yet.
+  count as new until you cross them.
 - When nothing unexplored can be reached but a locked door leads to an
   unexplored region, Ctrl+N names the nearest such door ("Door to try: Door 1,
   locked, may open when you try, 12 o'clock, 3 metres") and
@@ -1272,7 +1272,7 @@ witnesses are at the declarations.
   triggers are now known by tag (`scripted_exits.cpp`), and so is the shuttle
   in the hangar of the old military base on Telos, which goes by the makers'
   name "tr_shuttle_launch". Every other one is found without a name, as a
-  spot not stood in yet (see Exploration). Not tested in the game yet.
+  spot not stood in yet (see Exploration).
 - A step of the mod's own walk that the game will not start is cut in two
   instead of being started again unchanged. KOTOR 2 starts no straight walk
   that ends two rooms on. On Peragus the last step to the lift down to the
