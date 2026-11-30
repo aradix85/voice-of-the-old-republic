@@ -309,6 +309,8 @@ installer, as the pre-release `bridge-latest`.
   with a companion standing on the way.
 - A walk through several rooms that gives up says "way blocked", with where
   the target is.
+- The mod's own path goes round furniture: a walk no longer ends at a row of
+  crates with a gap in it.
 - KOTOR 2: Escape in an options screen presses its Close button.
 - KOTOR 2: a slider changed with Left and Right keeps its new value.
 - KOTOR 2: visited regions and what was found are kept in the save while a
@@ -1376,6 +1378,19 @@ witnesses are at the declarations.
   own point under the target's name ("Jana Lorso, 7 metres, Southwest", with
   her 25 metres away). It now says "way blocked" with where the
   target itself is.
+- The mod's own path goes round furniture, in both games. A placeable has a
+  collision mesh of its own that the area's floor knows nothing of, and the
+  game starts no walk that crosses it or passes within a creature's width of
+  it. In the hangar of KOTOR 2's old military base (232tel) six crates stand
+  across the mouth of the corridor to the control room, with a gap of 2.3
+  metres: Enter on the force field behind them walked the mod's own path up
+  to the crates and gave up there with "way blocked", because that path ran
+  0.25 metres past the crate beside the gap, while a walk through the middle
+  of the gap went. The path now reads what every placeable of the area
+  stands on, each time it is planned, and leads each stretch that crosses or
+  grazes one round it over the floor, half a metre off. The furniture your
+  walk starts in or ends at is left out, and so is furniture on another
+  deck. Ctrl+- names the same corners. Not yet tried in a game.
 
 <h3>Bridge:</h3>
 

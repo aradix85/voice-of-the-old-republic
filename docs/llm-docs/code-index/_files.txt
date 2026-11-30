@@ -193,6 +193,10 @@ patches/Accessibility/focus_guard_bigpicture.cpp
 patches/Accessibility/focus_guard_engine_active.cpp
 patches/Accessibility/focus_guard_internal.h
 patches/Accessibility/focus_guard_movie.cpp
+patches/Accessibility/furniture_footprints.cpp
+patches/Accessibility/furniture_footprints.h
+patches/Accessibility/furniture_scan.cpp
+patches/Accessibility/furniture_scan.h
 patches/Accessibility/gui_forward_guard_k2.cpp
 patches/Accessibility/guidance_approach.cpp
 patches/Accessibility/guidance_approach.h

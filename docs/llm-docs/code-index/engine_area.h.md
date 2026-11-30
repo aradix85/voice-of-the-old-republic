@@ -1,4 +1,4 @@
-# engine_area.h (876 lines)
+# engine_area.h (891 lines)
 
 Source: `patches/Accessibility/engine_area.h`
 
@@ -78,8 +78,9 @@ game_objects[] is an array of handles, not pointers. Initial code treated entrie
 - L489 `void* NearestDoor(void* area, const Vector& p, float maxM, Accept accept, Vector* outPos = nullptr)`: The door of `area` nearest to `p` in the plane, within `maxM`, for which accept(door) holds; null if none.
 - L582 `typedef void* (__cdecl* PFN_OperatorNew)(size_t )`
 - L588 `typedef void* (__thiscall* PFN_CExoStringAssignFromCString)( void* , const char* )`
-- L850 `bool TrapDetectedByAnyOf(void* gameObject, const uint32_t* ids, int idCount)`: True when `gameObject`'s trap has been detected by any of the given SERVER object ids (pass the current party's ids).
-- L865 `int BuildAreaWallCache(void* area, WallEdge* outBuf, int maxEdges)`: Walks every room in `area` and every face of its CSWRoomSurfaceMesh and collects each side with adjacency -1, in world space, then drops the portals and same-room duplicates (DropPortalEdges, DropSameRoomDuplicates in...
-- L873 `int BuildAreaFloorCache(void* area, FloorTri* outBuf, int maxTris)`: Walks every room's surface mesh and emits every face as a FloorTri.
+- L859 `bool TrapDetectedByAnyOf(void* gameObject, const uint32_t* ids, int idCount)`: True when `gameObject`'s trap has been detected by any of the given SERVER object ids (pass the current party's ids).
+- L874 `int BuildAreaWallCache(void* area, WallEdge* outBuf, int maxEdges)`: Walks every room in `area` and every face of its CSWRoomSurfaceMesh and collects each side with adjacency -1, in world space, then drops the portals and same-room duplicates (DropPortalEdges, DropSameRoomDuplicates in...
+- L882 `int BuildAreaFloorCache(void* area, FloorTri* outBuf, int maxTris)`: Walks every room's surface mesh and emits every face as a FloorTri.
+- L888 `int ReadPlaceableFootprint(void* placeable, FloorTri* outBuf, int maxTris)`: The floor a placeable takes up: the faces of its collision mesh that nobody walks on, in world space.
 
-Also 94 constants or variables at namespace scope.
+Also 95 constants or variables at namespace scope.
