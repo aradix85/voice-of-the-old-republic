@@ -113,8 +113,8 @@ void SnapshotDoors(void* area) {
 
 // Fills g_graph.transitions with the walk-through area transitions, each
 // bound to its nearest nav node; BuildForArea has filled the nodes by now.
-// Traps and script triggers fail IsTransitionTrigger: only what the game
-// itself shows as a way out is voiced as an exit.
+// Traps and other script triggers fail IsTransitionTrigger: only a way out of
+// the area is voiced as an exit.
 void SnapshotTransitionTriggers(void* area) {
     g_graph.transition_count = 0;
     if (!area) return;

@@ -4,6 +4,7 @@
 
 #include "engine_area_internal.h"
 #include "engine_reads.h"
+#include "scripted_exits.h"
 
 namespace acc::engine {
 
@@ -66,6 +67,11 @@ bool IsLandmarkWaypoint(void* waypoint) {
 
 bool IsTransitionTrigger(void* trigger) {
     if (!trigger) return false;
+    char tag[64] = "";
+    if (GetObjectTag(trigger, tag, sizeof(tag)) &&
+        acc::scripted_exits::KnownByTag(tag)) {
+        return true;
+    }
     __try {
         // The engine's own mark: the cursor a sighted player gets over the
         // trigger. Its load sets the Transition cursor on every trigger of

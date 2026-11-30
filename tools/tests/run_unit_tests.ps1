@@ -36,6 +36,7 @@ $underTest = @(
     'minigame_swoop_pilot.cpp',
     'minigame_turret_lead.cpp',
     'save_points.cpp',
+    'scripted_exits.cpp',
     'shortest_paths.cpp',
     'stuck_detect.cpp',
     'text_match.cpp',

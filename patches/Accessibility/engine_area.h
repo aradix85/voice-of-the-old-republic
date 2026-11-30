@@ -245,8 +245,9 @@ bool GetObjectDisplayNameByHandle(uint32_t handle,
 //                        or it has a transition_destination @+0x30c
 //                        (loc-string presence: inline text, or a valid
 //                        TLK strref — the 0xFFFFFFFF sentinel means no
-//                        destination). A trap, banter or script trigger
-//                        has neither.
+//                        destination), or it is a scripted way out the
+//                        makers left unmarked (scripted_exits.h). A trap,
+//                        banter or other script trigger is none of these.
 bool IsUsablePlaceable(void* placeable);
 bool IsLandmarkWaypoint(void* waypoint);
 bool IsTransitionTrigger(void* trigger);
