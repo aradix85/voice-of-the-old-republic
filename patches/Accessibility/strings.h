@@ -2242,6 +2242,7 @@ enum class Id : int {
     CombatIdleNotice,         // in combat, nothing queued, enemy near
     FmtOverviewWayOut,        // overview: door out of the area
     FmtExploreWayOut,         // Ctrl+Shift+N: only a way out is left
+    OverviewSpot,             // a script zone not stood in yet, never named
 
     Count_,
 };

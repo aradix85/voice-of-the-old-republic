@@ -146,6 +146,7 @@ void OnAreaEntered(void* area) {
     g_saveLoaded     = false;
     g_settle.Reset();
     g_chain          = ExploreChain{};
+    OnAreaEnteredZones();
     acclog::Write("ExitMemory", "area %s entered (save var %s, load deferred)",
                   g_areaKey.c_str(), g_varName.c_str());
 }
@@ -165,6 +166,7 @@ void Tick() {
     FlushReminder();
     TickExploreChain();
     MarkNearbySeen();
+    TickZones();
     TickAreaMemory();
     if (g_saveLoaded || !g_area) return;
     if (g_varName.empty()) {
@@ -175,6 +177,7 @@ void Tick() {
     if (!acc::room_topology::HasGraphForArea(g_area)) return;
     if (!g_settle.Tick()) return;
     LoadVisited();
+    LoadZones();
 }
 
 }  // namespace acc::exit_memory

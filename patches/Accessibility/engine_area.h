@@ -248,9 +248,15 @@ bool GetObjectDisplayNameByHandle(uint32_t handle,
 //                        destination), or it is a scripted way out the
 //                        makers left unmarked (scripted_exits.h). A trap,
 //                        banter or other script trigger is none of these.
+//   IsScriptZone         A trigger that only runs a script when someone
+//                        walks in: no way out of the area and no trap.
+//                        What it is for the game shows in the room's model
+//                        at most (a shuttle to board, a sign), so nothing
+//                        names it.
 bool IsUsablePlaceable(void* placeable);
 bool IsLandmarkWaypoint(void* waypoint);
 bool IsTransitionTrigger(void* trigger);
+bool IsScriptZone(void* trigger);
 
 // Copies the trigger's footprint polygon (CSWSTrigger.geometry — Vector
 // array in WORLD space, count @+0x284, data @+0x288) into `out`, up to

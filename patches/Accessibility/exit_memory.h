@@ -37,6 +37,11 @@
 // region that leads toward it, how many unexplored regions sit behind
 // locked doors, and the loot containers with items and the items on the
 // ground that are left, nearest first.
+//
+// A script zone the player has not stood in is a place to explore as well,
+// once the regions are done (exit_memory_zones.cpp): some things the game
+// shows only in a room's model, with nothing but a script trigger on the
+// floor in front of them.
 
 #pragma once
 
@@ -127,6 +132,12 @@ struct Overview {
     // door whose far side the graph does not know). Null otherwise.
     void*       exitDoor    = nullptr;
     Vector      exitDoorPos = {0.0f, 0.0f, 0.0f};
+    // No unexplored region left to walk to: the nearest script zone the
+    // player has not stood in (exit_memory_zones.cpp). It goes before the
+    // door to try and the way out; null when there is a target or no zone.
+    void*       zone    = nullptr;
+    Vector      zonePos = {0.0f, 0.0f, 0.0f};
+    std::string zoneWay;           // the way there from another region, may be empty
     std::vector<LootSpot> loot;    // reachable first, then by walking distance
 };
 

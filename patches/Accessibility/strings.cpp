@@ -1006,6 +1006,7 @@ const char* Get(Id id) {
         case Id::CombatIdleNotice:            return "You are not attacking. Choose an enemy with Q or E and press R.";
         case Id::FmtOverviewWayOut:           return "Way out: %s";
         case Id::FmtExploreWayOut:            return "Way out: %s. Press Enter to go there.";
+        case Id::OverviewSpot:                return "a spot";
         case Id::Count_:               return "";
     }
     return "";

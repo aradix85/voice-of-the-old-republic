@@ -84,6 +84,13 @@ bool AddStanding(const Vector* poly, int count) {
     return AddZone(poly, count, /*standing=*/true);
 }
 
+bool Holds(const Vector& p) {
+    for (int i = 0; i < g_count; ++i) {
+        if (Holds(g_zones[i], p)) return true;
+    }
+    return false;
+}
+
 void AppendWalls(const Vector& a, const Vector& b,
                  std::vector<acc::engine::WallEdge>& out) {
     Outlines(a, b, /*standingOnly=*/false, out);

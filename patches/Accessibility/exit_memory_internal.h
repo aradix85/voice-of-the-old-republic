@@ -194,4 +194,16 @@ void FlushReminder();
 // exit_memory_explore.cpp
 void TickExploreChain();
 
+// exit_memory_zones.cpp
+void OnAreaEnteredZones();
+void LoadZones();
+void TickZones();
+// The nearest script zone not stood in that an open way leads to, into
+// o.zone, o.zonePos and o.zoneWay. Leaves `o` alone when there is none.
+void FindZone(const Graph& g, Overview& o);
+// Ctrl+Shift+N set out for the zone with its middle at `pos`: when no walk
+// started, or the walk ends blocked, the zone is left out for the rest of the
+// stay in this area.
+void WatchZoneWalk(const Vector& pos);
+
 }  // namespace acc::exit_memory

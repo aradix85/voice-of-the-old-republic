@@ -42,6 +42,9 @@ bool AddStanding(const Vector* poly, int count);
 bool Crosses(const Vector& a, const Vector& b);
 bool CrossesStanding(const Vector& a, const Vector& b);
 
+// True when p lies in a zone, learned or standing.
+bool Holds(const Vector& p);
+
 // Appends the outlines of the zones that hold neither a nor b, as walls.
 void AppendWalls(const Vector& a, const Vector& b,
                  std::vector<acc::engine::WallEdge>& out);

@@ -260,28 +260,37 @@ bool RedirectLandmarkToNamesake(void* target, const char* name, bool forceRadial
     return true;
 }
 
-// Transitions are trigger regions that fire on walk-in and landmarks are
-// waypoints: neither has a use node, so a use would never move the PC (and
-// report a false "way blocked"). Walk to the coordinate instead, input left
-// enabled, as Shift+- does; crossing into a transition fires it.
+// Transitions and script zones are trigger regions that fire on walk-in and
+// landmarks are waypoints: none has a use node, so a use would never move the
+// PC (and report a false "way blocked"). Walk to the coordinate instead, input
+// left enabled, as Shift+- does; crossing into a trigger fires it. A script
+// zone (a category of none) is spoken with where it is: it has no name.
 bool WalkToTrigger(void* target, uint32_t handle, const char* name,
                    acc::filter::CycleCategory cat, bool forceRadial) {
-    const bool landmark = cat == acc::filter::CycleCategory::Landmark;
+    const bool landmark   = cat == acc::filter::CycleCategory::Landmark;
+    const bool transition = cat == acc::filter::CycleCategory::Transition;
+    const char* kind = landmark ? "landmark waypoint"
+                                : transition ? "transition trigger" : "script zone";
     Vector tpos{};
     if (!acc::engine::GetObjectPosition(target, tpos) || !acc::guidance::WalkTo(tpos)) {
         acclog::Write("Interact", "%s WalkTo dispatch unavailable — "
-            "falling through to picker/UseObject", landmark ? "landmark" : "transition");
+            "falling through to picker/UseObject", kind);
         return false;
     }
     char msg[192];
-    SpeakWithName(PreRollFor(cat), name, msg, sizeof(msg));
+    if (landmark || transition) {
+        SpeakWithName(PreRollFor(cat), name, msg, sizeof(msg));
+    } else {
+        SpeakWithName(acc::strings::Id::FmtWalkingTo,
+                      acc::exit_memory::Located(name, tpos).c_str(), msg, sizeof(msg));
+    }
     ArmInteractApproach(name, target, /*inputDisabled=*/false, /*isDialog=*/false,
                         /*useHandle=*/0,
-                        /*leavesArea=*/!landmark || TransitionTriggerNear(tpos) != nullptr);
+                        /*leavesArea=*/transition ||
+                            (landmark && TransitionTriggerNear(tpos) != nullptr));
     acclog::Write("Interact", "%s -> [%s] %s via WalkTo(coord) "
         "target=0x%08x pos=(%.2f,%.2f,%.2f)",
-        KeyName(forceRadial), msg, landmark ? "landmark waypoint" : "transition trigger",
-        handle, tpos.x, tpos.y, tpos.z);
+        KeyName(forceRadial), msg, kind, handle, tpos.x, tpos.y, tpos.z);
     return true;
 }
 
@@ -510,6 +519,13 @@ void DispatchInteract(void* target, uint32_t handle, bool forceRadial) {
                       acc::strings::Get(acc::strings::Id::CategoryItem));
     }
     const C cat = acc::filter::ClassifyObject(target);
+    // A script zone goes by no name of its own: the makers' name for a
+    // trigger says what its script is about to do.
+    const bool zone = acc::engine::IsScriptZone(target);
+    if (zone) {
+        std::snprintf(name, sizeof(name), "%s",
+                      acc::strings::Get(acc::strings::Id::OverviewSpot));
+    }
     LogDispatchCreature();
 
     // The one creature-keyed refusal: Trask as leader trying his own door.
@@ -546,7 +562,7 @@ void DispatchInteract(void* target, uint32_t handle, bool forceRadial) {
                                RedirectLandmarkToTransition(target, name, forceRadial))) {
         return;
     }
-    if ((cat == C::Transition || cat == C::Landmark) &&
+    if ((cat == C::Transition || cat == C::Landmark || zone) &&
         WalkToTrigger(target, handle, name, cat, forceRadial)) {
         return;
     }

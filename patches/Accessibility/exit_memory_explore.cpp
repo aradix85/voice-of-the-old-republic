@@ -160,6 +160,16 @@ void WalkTowardUnexplored() {
     if (!CollectOverview(o)) return;
     if (!o.haveTarget || o.targetId < 0) {
         StopChain("nothing left");
+        if (o.zone) {
+            // A script zone not stood in: walk into it, as Enter on a way out
+            // of the area walks into that.
+            const uint32_t zoneHandle = acc::engine::GetObjectHandle(o.zone);
+            acc::interact::DispatchInteract(o.zone, zoneHandle, /*forceRadial=*/false);
+            WatchZoneWalk(o.zonePos);
+            acclog::Write("ExitMemory", "explore walk: script zone 0x%08x at (%.0f, %.0f)",
+                          zoneHandle, o.zonePos.x, o.zonePos.y);
+            return;
+        }
         const uint32_t handle =
             o.tryDoor ? acc::engine::GetObjectHandle(o.tryDoor) : 0;
         if (handle != 0) {

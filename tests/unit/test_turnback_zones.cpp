@@ -42,6 +42,8 @@ TEST_CASE("A walk into a zone crosses it; one out of it or to a target inside do
     // Round the end of the strip: neither leg crosses.
     CHECK_FALSE(tb::Crosses(Vector{5, 5, 0}, Vector{5, 25, 0}));
     CHECK_FALSE(tb::Crosses(Vector{5, 25, 0}, Vector{20, 25, 0}));
+    CHECK(tb::Holds(Vector{11, 5, 0}));
+    CHECK_FALSE(tb::Holds(Vector{5, 5, 0}));
 }
 
 TEST_CASE("Standing zones are walked round like learned ones and go as a set") {

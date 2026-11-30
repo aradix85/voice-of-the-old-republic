@@ -109,6 +109,12 @@ bool IsTransitionTrigger(void* trigger) {
     }
 }
 
+bool IsScriptZone(void* trigger) {
+    return GetObjectKind(trigger) == static_cast<int>(GameObjectKind::Trigger) &&
+           !IsTransitionTrigger(trigger) &&
+           ReadI32Or0(trigger, kTriggerIsTrapOffset) == 0;
+}
+
 int GetTriggerGeometry(void* trigger, Vector* out, int maxVerts) {
     if (!trigger || !out || maxVerts <= 0) return 0;
     __try {

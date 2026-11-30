@@ -170,11 +170,14 @@ bool CollectOverview(Overview& o) {
             o.targetPos = o.via.empty() ? g.nodes[hop].centre : viaPos;
         }
 
+        // No region left to walk to: a script zone not stood in comes next.
+        if (target < 0) FindZone(g, o);
+
         // Nothing left to walk to, but unexplored regions behind locked
         // doors: the nearest locked door with a reachable region on one side
         // and an unexplored one on the other. Some open on the attempt (Door
         // 1 on the Endar Spire bridge), so a count alone is not enough.
-        if (target < 0 && o.lockedAway > 0) {
+        if (target < 0 && !o.zone && o.lockedAway > 0) {
             float best = kFar;
             for (const ClusterLink& l : g.links) {
                 if (!l.viaDoor) continue;
@@ -216,7 +219,7 @@ bool CollectOverview(Overview& o) {
         // usually the way out of the area (the Taris hideout is one region,
         // and the far side of its exit door is folded into it; the door
         // carries no transition text).
-        if (target < 0 && !o.tryDoor) {
+        if (target < 0 && !o.zone && !o.tryDoor) {
             float best = kFar;
             acc::engine::ForEachDoor(area, [&](void* door, const Vector& dp) {
                 if (acc::engine::IsDoorCosmetic(door)) return;
@@ -295,6 +298,12 @@ std::string OverviewText(const Overview& o) {
             if (subject.empty()) subject = acc::strings::Get(Id::ExitAnnoNew);
             std::snprintf(buf, sizeof(buf), acc::strings::Get(Id::FmtOverviewNearest),
                           Located(subject, o.targetPos).c_str());
+            parts.push_back(buf);
+        } else if (o.zone) {
+            std::string subject = Located(acc::strings::Get(Id::OverviewSpot), o.zonePos);
+            if (!o.zoneWay.empty()) subject += ", " + o.zoneWay;
+            std::snprintf(buf, sizeof(buf), acc::strings::Get(Id::FmtOverviewNearest),
+                          subject.c_str());
             parts.push_back(buf);
         } else if (o.lockedAway == 0) {
             parts.push_back(acc::strings::Get(Id::OverviewAllExplored));

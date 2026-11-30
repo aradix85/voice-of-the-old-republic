@@ -96,6 +96,11 @@ std::string BuildOverview() {
              ",\"x\":" + Num(o.targetPos.x) + ",\"y\":" + Num(o.targetPos.y) +
              ",\"where\":" + RelativeJson(f, o.targetPos) + "}";
     }
+    if (o.zone) {
+        s += ",\"nearest_zone\":{\"way\":" + JsonGame(o.zoneWay.c_str()) +
+             ",\"x\":" + Num(o.zonePos.x) + ",\"y\":" + Num(o.zonePos.y) +
+             ",\"where\":" + RelativeJson(f, o.zonePos) + "}";
+    }
     s += ",\"to_search\":[";
     for (size_t i = 0; i < o.loot.size(); ++i) {
         const auto& l = o.loot[i];
