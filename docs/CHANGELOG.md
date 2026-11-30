@@ -245,6 +245,8 @@ installer, as the pre-release `bridge-latest`.
   after where it leads, in the room's exits and in the lists.
 - A way out that the game shows only by its cursor is an exit too, such as
   the loading ramp of the Ebon Hawk in the Peragus hangar.
+- KOTOR 2: the orbital shuttles in Citadel Station's dock module are exits,
+  in the room's exits and in the lists.
 - KOTOR 2: a walk the mod makes in steps no longer gives up five metres
   short of its target with "way blocked" where the game refuses a step: the
   step is halved.
@@ -1244,6 +1246,14 @@ witnesses are at the declarations.
   (modules 106per and 262tel) and three area transitions without a
   destination text (233tel, 403dxn, 410dxn), which are exits now as well.
   Without a destination the exit carries the trigger's own name.
+- The orbital shuttles in Citadel Station's dock module are exits: "Ithorian
+  Orbital Shuttle" and "Czerka Orbital Shuttle", in the room's exits, in the
+  lists and for Enter. Each is a script trigger at the ramp of a ship that is
+  part of the hangar's model, and walking into it starts the conversation
+  that flies to the surface. The game gives it no cursor and no destination,
+  so nothing in it differs from an ambush trigger, and no list named it. Such
+  triggers are now known by tag (`scripted_exits.cpp`). Not tested in the
+  game yet.
 - A step of the mod's own walk that the game will not start is cut in two
   instead of being started again unchanged. KOTOR 2 starts no straight walk
   that ends two rooms on. On Peragus the last step to the lift down to the

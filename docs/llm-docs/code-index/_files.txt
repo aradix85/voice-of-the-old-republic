@@ -437,6 +437,8 @@ patches/Accessibility/save_crash_guard.cpp
 patches/Accessibility/save_crash_guard.h
 patches/Accessibility/save_points.cpp
 patches/Accessibility/save_points.h
+patches/Accessibility/scripted_exits.cpp
+patches/Accessibility/scripted_exits.h
 patches/Accessibility/shortest_paths.cpp
 patches/Accessibility/shortest_paths.h
 patches/Accessibility/spatial_wall_surfaces.cpp
