@@ -1,4 +1,4 @@
-# bridge_area.cpp (194 lines)
+# bridge_area.cpp (199 lines)
 
 Source: `patches/Accessibility/bridge_area.cpp`
 
@@ -11,5 +11,5 @@ Local bridge: what is in the area, for /nearby, /overview, /objects and /rooms.
 - L40 `std::string StateFields(C cat, void* obj)`: The live state /objects adds per category.
 - L58 `std::string BuildNearby(const Params& params)`
 - L82 `std::string BuildOverview()`
-- L120 `std::string BuildObjects()`: Every door, loot container, ground item and creature in the area with its live state and tag, heard before or not, for the map tool (kotor_kaart.py --live) to lay over the static game files: which doors are open, whic...
-- L165 `std::string BuildRooms()`: The area's regions (the mod's room graph): kind, visited, reachable now, and which regions touch.
+- L125 `std::string BuildObjects()`: Every door, loot container, ground item and creature in the area with its live state and tag, heard before or not, for the map tool (kotor_kaart.py --live) to lay over the static game files: which doors are open, whic...
+- L170 `std::string BuildRooms()`: The area's regions (the mod's room graph): kind, visited, reachable now, and which regions touch.

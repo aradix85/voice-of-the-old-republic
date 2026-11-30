@@ -1,4 +1,4 @@
-# strings.cpp (1015 lines)
+# strings.cpp (1016 lines)
 
 Source: `patches/Accessibility/strings.cpp`
 

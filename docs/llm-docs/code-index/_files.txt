@@ -178,6 +178,7 @@ patches/Accessibility/exit_memory_overview.cpp
 patches/Accessibility/exit_memory_regions.cpp
 patches/Accessibility/exit_memory_state.cpp
 patches/Accessibility/exit_memory_visits.cpp
+patches/Accessibility/exit_memory_zones.cpp
 patches/Accessibility/filter_objects.cpp
 patches/Accessibility/filter_objects.h
 patches/Accessibility/floor_puzzle.cpp

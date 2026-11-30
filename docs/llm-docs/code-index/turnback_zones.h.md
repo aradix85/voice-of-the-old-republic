@@ -1,4 +1,4 @@
-# turnback_zones.h (50 lines)
+# turnback_zones.h (53 lines)
 
 Source: `patches/Accessibility/turnback_zones.h`
 
@@ -18,6 +18,7 @@ Engine-free.
 - L37 `bool AddStanding(const Vector* poly, int count)`
 - L42 `bool Crosses(const Vector& a, const Vector& b)`: True when a walk straight from a to b enters a zone: it crosses the outline of one that holds neither end.
 - L43 `bool CrossesStanding(const Vector& a, const Vector& b)`
-- L46 `void AppendWalls(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& out)`: Appends the outlines of the zones that hold neither a nor b, as walls.
+- L46 `bool Holds(const Vector& p)`: True when p lies in a zone, learned or standing.
+- L49 `void AppendWalls(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& out)`: Appends the outlines of the zones that hold neither a nor b, as walls.
 
 Also 2 constants or variables at namespace scope.

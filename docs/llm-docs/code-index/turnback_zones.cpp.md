@@ -1,4 +1,4 @@
-# turnback_zones.cpp (101 lines)
+# turnback_zones.cpp (108 lines)
 
 Source: `patches/Accessibility/turnback_zones.cpp`
 
@@ -14,6 +14,7 @@ Zones the mod's own path stays out of (turnback_zones.h).
 - L69 `bool Add(const Vector* poly, int count)`
 - L73 `void ClearStanding()`
 - L83 `bool AddStanding(const Vector* poly, int count)`
-- L87 `void AppendWalls(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& out)`
-- L92 `bool Crosses(const Vector& a, const Vector& b)`
-- L96 `bool CrossesStanding(const Vector& a, const Vector& b)`
+- L87 `bool Holds(const Vector& p)`
+- L94 `void AppendWalls(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& out)`
+- L99 `bool Crosses(const Vector& a, const Vector& b)`
+- L103 `bool CrossesStanding(const Vector& a, const Vector& b)`

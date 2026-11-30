@@ -1,4 +1,4 @@
-# exit_memory_explore.cpp (398 lines)
+# exit_memory_explore.cpp (408 lines)
 
 Source: `patches/Accessibility/exit_memory_explore.cpp`
 
@@ -13,9 +13,9 @@ Walking for the player: Ctrl+Shift+N, region by region to the nearest unexplored
 - L87 `bool ChainStep()`: One hop of the explore walk: from the player's region to the next region on the open way to the goal — through the closed door on that link (walked to and opened like Enter on it) or to the next region's walk point.
 - L139 `void ActOnArrival()`: The walk of WalkThenInteract reached the target's region: act on the target as Enter on it does.
 - L157 `void WalkTowardUnexplored()`
-- L238 `void WalkToNearestLoot()`
-- L259 `bool WalkThenAct(void* target, uint32_t handle, const char* name, bool refused, bool walkOnly)`: The region walk to a target in another region, and on arrival the request again: act on it, or with `walkOnly` walk up to it.
-- L319 `bool WalkThenInteract(void* target, uint32_t handle, const char* name)`
-- L323 `bool RescueWalk(void* target, const char* name, bool act)`
-- L328 `void TickExploreChain()`
-- L382 `void PollWalkHotkeys()`
+- L248 `void WalkToNearestLoot()`
+- L269 `bool WalkThenAct(void* target, uint32_t handle, const char* name, bool refused, bool walkOnly)`: The region walk to a target in another region, and on arrival the request again: act on it, or with `walkOnly` walk up to it.
+- L329 `bool WalkThenInteract(void* target, uint32_t handle, const char* name)`
+- L333 `bool RescueWalk(void* target, const char* name, bool act)`
+- L338 `void TickExploreChain()`
+- L392 `void PollWalkHotkeys()`

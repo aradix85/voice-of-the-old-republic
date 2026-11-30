@@ -1,4 +1,4 @@
-# exit_memory_internal.h (198 lines)
+# exit_memory_internal.h (210 lines)
 
 Source: `patches/Accessibility/exit_memory_internal.h`
 
@@ -38,5 +38,10 @@ Internal to the exit-memory modules (exit_memory_*.cpp); no other file includes 
 - L189 `void TickAreaMemory()`
 - L192 `void FlushReminder()`: exit_memory_overview.cpp
 - L195 `void TickExploreChain()`: exit_memory_explore.cpp
+- L198 `void OnAreaEnteredZones()`: exit_memory_zones.cpp
+- L199 `void LoadZones()`
+- L200 `void TickZones()`
+- L203 `void FindZone(const Graph& g, Overview& o)`: The nearest script zone not stood in that an open way leads to, into o.zone, o.zonePos and o.zoneWay.
+- L207 `void WatchZoneWalk(const Vector& pos)`: Ctrl+Shift+N set out for the zone with its middle at `pos`: when no walk started, or the walk ends blocked, the zone is left out for the rest of the stay in this area.
 
 Also 22 constants or variables at namespace scope.

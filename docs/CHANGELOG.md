@@ -44,6 +44,8 @@ installer, as the pre-release `bridge-latest`.
 - Ctrl+N gives an exploration overview: the current region, how much is
   explored, the nearest unexplored place and what is left to search, each with
   its route.
+- Once the regions are explored, Ctrl+N names the nearest spot where a script
+  waits that you have not stood on, and Ctrl+Shift+N walks into it.
 - Ctrl+N names the locked door to try when nothing unexplored is reachable.
 - Ctrl+Shift+N walks the whole way to the nearest unexplored region, opening
   doors on the way.
@@ -245,8 +247,9 @@ installer, as the pre-release `bridge-latest`.
   after where it leads, in the room's exits and in the lists.
 - A way out that the game shows only by its cursor is an exit too, such as
   the loading ramp of the Ebon Hawk in the Peragus hangar.
-- KOTOR 2: the orbital shuttles in Citadel Station's dock module are exits,
-  in the room's exits and in the lists.
+- KOTOR 2: the orbital shuttles in Citadel Station's dock module and the
+  shuttle in the old military base's hangar are exits, in the room's exits
+  and in the lists.
 - KOTOR 2: a walk the mod makes in steps no longer gives up five metres
   short of its target with "way blocked" where the game refuses a step: the
   step is halved.
@@ -383,6 +386,20 @@ installer, as the pre-release `bridge-latest`.
   blocked, in combat or when a panel opens. Was Alt+N in earlier builds of
   this fork; Alt plus a letter put Windows into menu mode and left the
   keyboard dead until Alt+Tab.
+- A script zone you have not stood in is a place to explore. Some things the
+  game shows only in a room's model, with nothing but a script trigger on the
+  floor in front of them: the shuttle you board by walking up its ramp. No
+  list held such a trigger, and nothing in the game's files tells it from an
+  ambush or a cutscene trigger. So once no unexplored region is left to walk
+  to, Ctrl+N names the nearest trigger of that kind you have not stood in
+  ("Nearest unexplored: a spot, 5 o'clock, 18 metres") and Ctrl+Shift+N walks
+  into it. It has no name: the makers' names for their triggers say what a
+  script is about to do. It goes before the locked door to try and the way
+  out. Walking into every such spot also springs what waits there, as walking
+  through every room does. A spot the walk cannot get into is left out for
+  the rest of the visit. The spots stood in are kept in the save
+  (`ACC_ZONE_<area>`); in an area explored with an earlier build, the spots
+  count as new until you cross them. Not tested in the game yet.
 - When nothing unexplored can be reached but a locked door leads to an
   unexplored region, Ctrl+N names the nearest such door ("Door to try: Door 1,
   locked, may open when you try, 12 o'clock, 3 metres") and
@@ -1252,8 +1269,10 @@ witnesses are at the declarations.
   part of the hangar's model, and walking into it starts the conversation
   that flies to the surface. The game gives it no cursor and no destination,
   so nothing in it differs from an ambush trigger, and no list named it. Such
-  triggers are now known by tag (`scripted_exits.cpp`). Not tested in the
-  game yet.
+  triggers are now known by tag (`scripted_exits.cpp`), and so is the shuttle
+  in the hangar of the old military base on Telos, which goes by the makers'
+  name "tr_shuttle_launch". Every other one is found without a name, as a
+  spot not stood in yet (see Exploration). Not tested in the game yet.
 - A step of the mod's own walk that the game will not start is cut in two
   instead of being started again unchanged. KOTOR 2 starts no straight walk
   that ends two rooms on. On Peragus the last step to the lift down to the
