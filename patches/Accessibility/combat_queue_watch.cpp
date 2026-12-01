@@ -3,14 +3,11 @@
 
 #include "combat_queue_internal.h"
 
-#include "engine_area.h"       // AreaObjectIterator, positions
 #include "engine_offsets.h"
 #include "engine_panels.h"     // HasActiveDialogPanel, IsForegroundUiBlocking
 #include "engine_player.h"
-#include "engine_reads.h"      // ReadCreatureCurrentHitPoints
 #include "engine_subscreen.h"  // WorldIsPaused
-#include "examine_view.h"      // IsHostileCreature
-#include "filter_objects.h"
+#include "hostile_scan.h"
 #include "log.h"
 #include "speech.h"
 
@@ -38,24 +35,10 @@ constexpr DWORD kNoOpVerdictMs = kUserAddWindowMs + 100;
 
 int g_prePressDepth = -1;
 
-// A living hostile creature within this many metres of the player.
-constexpr float kIdleEnemyRangeM = 25.0f;
 bool HostileNearby() {
     Vector p;
-    if (!acc::engine::GetPlayerPosition(p)) return false;
-    void* area = acc::engine::GetCurrentArea();
-    if (!area) return false;
-    acc::engine::AreaObjectIterator it(area);
-    while (void* obj = it.Next()) {
-        if (!acc::filter::ObjectMatches(obj, acc::filter::CycleCategory::Npc)) continue;
-        if (!acc::examine_view::IsHostileCreature(obj)) continue;
-        const int hp = acc::engine::ReadCreatureCurrentHitPoints(obj);
-        if (hp == 0 || hp < -1) continue;
-        Vector q;
-        if (!acc::engine::GetObjectPosition(obj, q)) continue;
-        if (DistXYSq(q, p) <= kIdleEnemyRangeM * kIdleEnemyRangeM) return true;
-    }
-    return false;
+    return acc::engine::GetPlayerPosition(p) &&
+           acc::hostiles::Nearest(p, acc::hostiles::kNearM) != nullptr;
 }
 
 // Idle notice: in combat, not paused, nothing queued for the controlled
