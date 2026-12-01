@@ -69,6 +69,8 @@ patches/Accessibility/cycle_state.cpp
 patches/Accessibility/cycle_state.h
 patches/Accessibility/deadly_triggers.cpp
 patches/Accessibility/deadly_triggers.h
+patches/Accessibility/default_action_aim.cpp
+patches/Accessibility/default_action_aim.h
 patches/Accessibility/diag_chargen_feats.cpp
 patches/Accessibility/diag_chargen_feats.h
 patches/Accessibility/diag_settings.cpp
@@ -212,6 +214,8 @@ patches/Accessibility/guidance_pathfind.h
 patches/Accessibility/health_bands.h
 patches/Accessibility/help.cpp
 patches/Accessibility/help.h
+patches/Accessibility/hostile_scan.cpp
+patches/Accessibility/hostile_scan.h
 patches/Accessibility/hotkeys.cpp
 patches/Accessibility/hotkeys.h
 patches/Accessibility/hotkeys_chord_latch.h

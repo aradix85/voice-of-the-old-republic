@@ -126,6 +126,8 @@ installer, as the pre-release `bridge-latest`.
   and routes no longer go "via" the door you came through.
 - A door near you that someone else opens says "Door 1 opens".
 - R while already attacking that enemy says "Already attacking X".
+- R attacks an enemy near you when your target is not an enemy, instead of
+  talking to that target.
 - Standing idle in combat with an enemy near is announced once.
 - Enter on a container that did nothing tries the game's own click the next
   time.
@@ -536,6 +538,15 @@ installer, as the pre-release `bridge-latest`.
 - R on the enemy you are already attacking says "Already attacking Sith
   Soldier" instead of "Attack Sith Soldier": the attack carries on every round
   by itself, R only queues it again.
+- R is the game's default action on its target, and the game keeps that
+  target when it stops being an enemy. In KOTOR 2's Echani sparring a beaten
+  sister turns neutral while the next one goes on striking; R then started a
+  talk with the beaten one, and that talk forfeits the match ("You have
+  fallen" at 123 of 205 hit points). When the game's target is not a living
+  enemy and one is within 25 metres, R now attacks an enemy instead: the one
+  you last had read out if that is one, else the nearest. With no enemy that
+  near, R is the game's default action as before; Enter still talks to or
+  opens what you have selected.
 - In combat, when your character has had nothing queued for 2.5 seconds while
   a living enemy is within 25 metres (not paused, no conversation), you hear
   once "You are not attacking. Choose an enemy with Q or E and press R."
