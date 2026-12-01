@@ -1,4 +1,4 @@
-# spatial_wall_surfaces.h (61 lines)
+# spatial_wall_surfaces.h (66 lines)
 
 Source: `patches/Accessibility/spatial_wall_surfaces.h`
 
@@ -15,5 +15,6 @@ The wall and floor caches of the current area, rebuilt when the player enters on
 - L50 `bool NearestWalkableFloor(const Vector& p, float maxM, Vector& outPoint)`: acc::engine::NearestWalkableFloor over the cached floor: where the floor a creature can stand on comes nearest to p.
 - L54 `bool FloorSpotNear(const Vector& p, float maxM, Vector& outSpot)`: acc::engine::FloorSpotNear over the cached floor: where to stand to be as near to p as the floor allows.
 - L58 `bool OverWalkableFloor(const Vector& p)`: acc::engine::OverWalkableFloor over the cached floor.
+- L63 `bool StraightStepFree(const Vector& from, const Vector& to)`: True when a creature can step from `from` to `to` in a straight line: `to` lies over walkable floor and no wall stands between.
 
 Also 2 constants or variables at namespace scope.

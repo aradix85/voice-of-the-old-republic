@@ -138,6 +138,8 @@ installer, as the pre-release `bridge-latest`.
 - A desk or crate that stands off the walkable floor gets a route like
   anything else.
 - Enter on an enemy round a corner walks there first and then attacks.
+- An enemy in plain reach is attacked straight away, and anything in plain
+  reach has the straight line as its walking distance.
 - Standing at a closed door, you are in the region on your side of it.
 - A walk into another area waits for your companions before it leaves.
 - Door numbers stay the same after saving and loading.
@@ -569,6 +571,13 @@ installer, as the pre-release `bridge-latest`.
   attack walk ran on the spot for eight seconds between a wall and a party
   member and then dropped the attack; the only thing said was "Combat ends".
   Not during a fight: the walk stops when one starts.
+- A target in plain reach, on your storey with no wall between, has the
+  straight line as its walk. The walk was measured through region centres,
+  and one open room is often cut into several regions: on the sparring mat
+  of the Telos academy a Handmaiden Sister five metres off read "about 10
+  metres to walk", and one further along the mat counted as round a corner.
+  R on her walked to the next region instead, off the mat, and leaving the
+  mat loses the match (KOTOR 2, 262tel).
 - A closed door within four metres keeps the region behind it from being
   yours. The walkable floor of the next room often starts a metre before its
   door, so close to a closed door the mod placed you beyond it: the door

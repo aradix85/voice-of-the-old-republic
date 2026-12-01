@@ -1,4 +1,4 @@
-# spatial_wall_surfaces.cpp (153 lines)
+# spatial_wall_surfaces.cpp (162 lines)
 
 Source: `patches/Accessibility/spatial_wall_surfaces.cpp`
 
@@ -14,4 +14,5 @@ The wall and floor caches of the current area — see spatial_wall_surfaces.h.
 - L82 `bool NearestWalkableFloor(const Vector& p, float maxM, Vector& outPoint)`
 - L87 `bool FloorSpotNear(const Vector& p, float maxM, Vector& outSpot)`
 - L91 `bool OverWalkableFloor(const Vector& p)`
-- L95 `int FloorZCandidatesAt(float x, float y, float* outZ, int maxOut)`
+- L95 `bool StraightStepFree(const Vector& from, const Vector& to)`
+- L104 `int FloorZCandidatesAt(float x, float y, float* outZ, int maxOut)`
