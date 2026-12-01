@@ -1,4 +1,4 @@
-# guidance_approach_rescue.cpp (1152 lines)
+# guidance_approach_rescue.cpp (1151 lines)
 
 Source: `patches/Accessibility/guidance_approach_rescue.cpp`
 
@@ -36,17 +36,17 @@ Rescuing a stalled approach: the coordinate retry, the sidestep round creatures 
 - L734 `void EndRoute(const char* why)`: The verdicts after the route judge the whole walk: one that walked any hop is a walk that ran, also when its last hop never started.
 - L743 `bool TryRouteWalk(const Vector& tgt, const char* why)`
 - L787 `void LearnTurnback()`
-- L830 `void HoldBeforeDeadlyZone(const Vector& tgt)`: A deadly zone lies on the straight way and the mod knows no way round it, so this walk must not run.
-- L865 `void RouteRoundTurnbacks()`
-- L881 `void ForgetTurnbackResume()`
-- L885 `void TickTurnbackResume()`
-- L916 `bool ResumeAfterNoticeOnTheWay()`
-- L950 `bool SeesTargetFrom(const Vector& pos, const Vector& tgt)`
-- L957 `bool RouteHopDone(const Vector& pos, float nearM)`
-- L964 `bool NextRouteHop()`
-- L985 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
-- L1010 `bool TryFloorNearestTarget(const Vector& tgt)`
-- L1039 `bool UseNeverLanded()`
-- L1046 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
-- L1067 `void OnBlocked(DWORD stalledMs)`
-- L1124 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`
+- L829 `void HoldBeforeDeadlyZone(const Vector& tgt)`: A deadly zone lies on the straight way and the mod knows no way round it, so this walk must not run.
+- L864 `void RouteRoundTurnbacks()`
+- L880 `void ForgetTurnbackResume()`
+- L884 `void TickTurnbackResume()`
+- L915 `bool ResumeAfterNoticeOnTheWay()`
+- L949 `bool SeesTargetFrom(const Vector& pos, const Vector& tgt)`
+- L956 `bool RouteHopDone(const Vector& pos, float nearM)`
+- L963 `bool NextRouteHop()`
+- L984 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
+- L1009 `bool TryFloorNearestTarget(const Vector& tgt)`
+- L1038 `bool UseNeverLanded()`
+- L1045 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
+- L1066 `void OnBlocked(DWORD stalledMs)`
+- L1123 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`

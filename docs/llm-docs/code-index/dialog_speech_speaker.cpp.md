@@ -1,4 +1,4 @@
-# dialog_speech_speaker.cpp (248 lines)
+# dialog_speech_speaker.cpp (249 lines)
 
 Source: `patches/Accessibility/dialog_speech_speaker.cpp`
 
@@ -14,4 +14,4 @@ Who is speaking a dialog line or bark, and whether their subtitle is redundant n
 - L199 `bool IsSuppressibleSpeaker(const SpeakerInfo& info)`: Human-appearance speakers, and droids: either Basic VO (HK-47) or beeps whose subtitle carries no meaning (T3-M4; the meaning lives in the reply choices, which are read separately).
 - L205 `bool ResolveDialogSpeaker(SpeakerInfo& out)`
 - L228 `bool ConversationHasSpeaker()`
-- L236 `bool ResolveBarkSpeaker(void* barkPanel, SpeakerInfo& out)`: A bark names its owner itself (CSWGuiBarkBubble.object_id, a CLIENT id, written by SetBark); the dialog speaker chain is empty for barks.
+- L237 `bool ResolveBarkSpeaker(void* barkPanel, SpeakerInfo& out)`: A bark names its owner itself (CSWGuiBarkBubble.object_id, a CLIENT id, written by SetBark); the dialog speaker chain is empty for barks.

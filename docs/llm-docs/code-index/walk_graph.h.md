@@ -1,4 +1,4 @@
-# walk_graph.h (30 lines)
+# walk_graph.h (34 lines)
 
 Source: `patches/Accessibility/walk_graph.h`
 
@@ -6,6 +6,6 @@ The nav graph as the mod walks it: the engine's path points, and a node of the m
 
 ## Declarations (in source order)
 
-- L15 `struct WallSet`: The walls a floor question is asked against.
-- L22 `FloorQuery FloorQueryOver(WallSet& set)`: The floor of the area the wall cache holds, and `set` as its walls.
-- L27 `bool SnapshotWalkGraph(void* area, acc::engine::navgraph::NavGraphSnapshot& out)`: SnapshotNavGraph, with the nodes behind doors added once the wall cache holds this area.
+- L17 `struct WallSet`: The walls a floor question is asked against, and the faces of furniture whose floor counts as none (furniture_footprints.h).
+- L26 `FloorQuery FloorQueryOver(WallSet& set)`: The floor of the area the wall cache holds but for what `set` has taken, and `set` as its walls.
+- L31 `bool SnapshotWalkGraph(void* area, acc::engine::navgraph::NavGraphSnapshot& out)`: SnapshotNavGraph, with the nodes behind doors added once the wall cache holds this area.

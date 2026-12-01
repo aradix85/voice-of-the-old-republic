@@ -310,7 +310,9 @@ installer, as the pre-release `bridge-latest`.
 - A walk through several rooms that gives up says "way blocked", with where
   the target is.
 - The mod's own path goes round furniture: a walk no longer ends at a row of
-  crates with a gap in it.
+  crates with a gap in it, nor runs into a shuttle.
+- A way out that stops a passing walk with its question is gone round from
+  then on.
 - KOTOR 2: Escape in an options screen presses its Close button.
 - KOTOR 2: a slider changed with Left and Right keeps its new value.
 - KOTOR 2: visited regions and what was found are kept in the save while a
@@ -1390,7 +1392,25 @@ witnesses are at the declarations.
   stands on, each time it is planned, and leads each stretch that crosses or
   grazes one round it over the floor, half a metre off. The furniture your
   walk starts in or ends at is left out, and so is furniture on another
-  deck. Ctrl+- names the same corners. Not yet tried in a game.
+  deck. Ctrl+- names the same corners. In the game the mod read 88 pieces
+  with 240 faces in 232tel, the count the game's files give, and the walk
+  from the control room into the hangar went through the gap in six legs.
+- A thing as large as a shuttle is gone round too. The link the mod lays
+  between the two halves of that hangar's path graph runs 35 metres straight
+  through the shuttle, 15 by 17 metres, and the search for a way round
+  looked three metres to either side and gave up. The search over the floor
+  now asks only about the floor it comes to, looks twice as far each time it
+  finds no way, up to a box of 80 metres, and stops when it has cost what a
+  keypress may. The floor under a piece of furniture counts as none: a
+  stretch that lay wholly inside the shuttle crossed none of its sides and
+  passed for open.
+- A way out that stops a passing walk with its question is gone round from
+  then on, until you leave the area. The ramp of that shuttle is a script
+  zone that asks whether you want to leave; the walk across the hangar
+  stepped into it and ended there, twice. The mod already learned to keep
+  out of a zone whose message nobody speaks, but skipped every way out, and
+  took this message for spoken because the script has you hold the
+  conversation with yourself. Not yet tried in a game.
 
 <h3>Bridge:</h3>
 

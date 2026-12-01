@@ -1,4 +1,4 @@
-# furniture_footprints.h (45 lines)
+# furniture_footprints.h (49 lines)
 
 Source: `patches/Accessibility/furniture_footprints.h`
 
@@ -12,6 +12,7 @@ The set is given anew whenever it is used (furniture_scan.h): scripts put placea
 
 - L25 `struct Face`: One face of a piece's collision mesh, in world space.
 - L35 `void Set(const Face* faces, int count)`: Replaces the set.
-- L41 `void AppendWalls(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& out)`: Appends, as walls, the sides of every piece that holds neither a nor b on the floor plan and stands at the height of one of them (within kWallCrossZToleranceM): a walk to or from a piece is not kept off it, and furnit...
+- L42 `void InTheWay(const Vector& a, const Vector& b, std::vector<acc::engine::WallEdge>& walls, std::vector<Face>& faces)`: The pieces in the way of a walk from a to b: every piece that holds neither of the two on the floor plan and stands at the height of one of them (within kWallCrossZToleranceM).
+- L46 `bool Holds(const Face* faces, int count, const Vector& p)`: True when p lies in one of the faces on the floor plan.
 
 Also 1 constants or variables at namespace scope.
