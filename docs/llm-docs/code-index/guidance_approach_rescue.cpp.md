@@ -1,4 +1,4 @@
-# guidance_approach_rescue.cpp (1151 lines)
+# guidance_approach_rescue.cpp (1176 lines)
 
 Source: `patches/Accessibility/guidance_approach_rescue.cpp`
 
@@ -19,34 +19,35 @@ Rescuing a stalled approach: the coordinate retry, the sidestep round creatures 
 - L302 `void* ClosedDoorBy(const Vector& tgt, void* target)`
 - L313 `void* ClosedDoorBetween(const Vector& from, const Vector& tgt, void* target)`
 - L332 `bool SpeakClosedDoor(void* door, const char* lead)`: Says "A closed Tomb Door stands by it." after `lead` (the refusal the door explains, or null when that has been spoken).
-- L349 `bool RuleUnreachableTarget(const char* text)`: Feedback-router rule: the engine's own refusal of an attack or a use it cannot path to ("Unable to reach target!", Bash on a sarcophagus behind its door).
-- L383 `bool ReplanLoopSeen()`: True once per window in which the queue was re-planned all along and the PC did not move.
-- L408 `void TickUnreachableAttack()`
-- L441 `void RegisterMsgRule()`
-- L445 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`
-- L458 `bool TryCoordinateWalkRetry(const Vector& tgt)`: The walk never physically started (see the header note): re-issue it as a plain coordinate walk to the target position rather than hand the player a "way blocked" they would reasonably read as "there is no route at all".
-- L488 `bool TrySidestep(const Vector& tgt)`: Rooted even after the coordinate retry: step aside and walk again (see kSidestepMax).
-- L542 `void ReleaseHandStep()`
-- L550 `bool HandStepActive()`
-- L554 `void TickHandStep()`
-- L564 `bool TryHandStep(const Vector& tgt)`
-- L642 `void ResumeAfterSidestep()`: The sidestep landed (or got partway): walk to the target again.
-- L669 `bool TryReissueUse(float gap)`: The coordinate-walk retry only walks: it clears the failed plan to free the pathfinder, so the use it replaced is gone by the time the PC arrives.
-- L723 `bool StartRouteHop()`: Walks to the current hop of the route.
-- L734 `void EndRoute(const char* why)`: The verdicts after the route judge the whole walk: one that walked any hop is a walk that ran, also when its last hop never started.
-- L743 `bool TryRouteWalk(const Vector& tgt, const char* why)`
-- L787 `void LearnTurnback()`
-- L829 `void HoldBeforeDeadlyZone(const Vector& tgt)`: A deadly zone lies on the straight way and the mod knows no way round it, so this walk must not run.
-- L864 `void RouteRoundTurnbacks()`
-- L880 `void ForgetTurnbackResume()`
-- L884 `void TickTurnbackResume()`
-- L915 `bool ResumeAfterNoticeOnTheWay()`
-- L949 `bool SeesTargetFrom(const Vector& pos, const Vector& tgt)`
-- L956 `bool RouteHopDone(const Vector& pos, float nearM)`
-- L963 `bool NextRouteHop()`
-- L984 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
-- L1009 `bool TryFloorNearestTarget(const Vector& tgt)`
-- L1038 `bool UseNeverLanded()`
-- L1045 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
-- L1066 `void OnBlocked(DWORD stalledMs)`
-- L1123 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`
+- L351 `bool SpeakClosedDoorOnTheWay()`: The mod's own path ended at a hop that would not start: a closed door between the player and that hop's point, or the one after it, is what stopped it.
+- L374 `bool RuleUnreachableTarget(const char* text)`: Feedback-router rule: the engine's own refusal of an attack or a use it cannot path to ("Unable to reach target!", Bash on a sarcophagus behind its door).
+- L408 `bool ReplanLoopSeen()`: True once per window in which the queue was re-planned all along and the PC did not move.
+- L433 `void TickUnreachableAttack()`
+- L466 `void RegisterMsgRule()`
+- L470 `bool SpeakClosedDoorBetween(const Vector& from, const Vector& tgt)`
+- L483 `bool TryCoordinateWalkRetry(const Vector& tgt)`: The walk never physically started (see the header note): re-issue it as a plain coordinate walk to the target position rather than hand the player a "way blocked" they would reasonably read as "there is no route at all".
+- L513 `bool TrySidestep(const Vector& tgt)`: Rooted even after the coordinate retry: step aside and walk again (see kSidestepMax).
+- L567 `void ReleaseHandStep()`
+- L575 `bool HandStepActive()`
+- L579 `void TickHandStep()`
+- L589 `bool TryHandStep(const Vector& tgt)`
+- L667 `void ResumeAfterSidestep()`: The sidestep landed (or got partway): walk to the target again.
+- L694 `bool TryReissueUse(float gap)`: The coordinate-walk retry only walks: it clears the failed plan to free the pathfinder, so the use it replaced is gone by the time the PC arrives.
+- L748 `bool StartRouteHop()`: Walks to the current hop of the route.
+- L759 `void EndRoute(const char* why)`: The verdicts after the route judge the whole walk: one that walked any hop is a walk that ran, also when its last hop never started.
+- L768 `bool TryRouteWalk(const Vector& tgt, const char* why)`
+- L812 `void LearnTurnback()`
+- L854 `void HoldBeforeDeadlyZone(const Vector& tgt)`: A deadly zone lies on the straight way and the mod knows no way round it, so this walk must not run.
+- L889 `void RouteRoundTurnbacks()`
+- L905 `void ForgetTurnbackResume()`
+- L909 `void TickTurnbackResume()`
+- L940 `bool ResumeAfterNoticeOnTheWay()`
+- L974 `bool SeesTargetFrom(const Vector& pos, const Vector& tgt)`
+- L981 `bool RouteHopDone(const Vector& pos, float nearM)`
+- L988 `bool NextRouteHop()`
+- L1009 `bool RetryRouteHop()`: A hop the engine will not walk is cut in two and the walk goes to its nearer half.
+- L1034 `bool TryFloorNearestTarget(const Vector& tgt)`
+- L1063 `bool UseNeverLanded()`
+- L1070 `bool TryRegionWalk()`: Breaks a blocked approach and announces "way blocked" when the arm asked for it, naming a companion at the target or a creature beside the PC when one is the reason.
+- L1091 `void OnBlocked(DWORD stalledMs)`
+- L1148 `void SpeakWayBlocked(const char* name, const Vector& targetPos)`

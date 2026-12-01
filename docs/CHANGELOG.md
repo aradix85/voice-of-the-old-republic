@@ -313,6 +313,8 @@ installer, as the pre-release `bridge-latest`.
   crates with a gap in it, nor runs into a shuttle.
 - A way out that stops a passing walk with its question is gone round from
   then on.
+- A walk that stops at a closed door says which door and makes it your
+  target.
 - KOTOR 2: Escape in an options screen presses its Close button.
 - KOTOR 2: a slider changed with Left and Right keeps its new value.
 - KOTOR 2: visited regions and what was found are kept in the save while a
@@ -1411,6 +1413,15 @@ witnesses are at the declarations.
   out of a zone whose message nobody speaks, but skipped every way out, and
   took this message for spoken because the script has you hold the
   conversation with yourself. Not yet tried in a game.
+- A walk that stops at a closed door says which door: "A closed Military
+  Door stands in the way.", after "way blocked", and the door is your target,
+  so Enter opens it or names its lock. The mod's own path knows a door only
+  as a gap in the walls and the game starts no walk through a closed one. In
+  232tel Ctrl+L to a Metal Case ended four times with "way blocked" and the
+  distance to the case: at a locked Security Door, at a force field, and
+  twice one metre from an unlocked Military Door. Not yet tried in a game.
+- Log only: a region walk that is not started says why (the target's region
+  and yours, unknown, the same, or with no open way between them).
 
 <h3>Bridge:</h3>
 

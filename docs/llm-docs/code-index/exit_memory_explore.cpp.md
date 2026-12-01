@@ -1,4 +1,4 @@
-# exit_memory_explore.cpp (408 lines)
+# exit_memory_explore.cpp (415 lines)
 
 Source: `patches/Accessibility/exit_memory_explore.cpp`
 
@@ -15,7 +15,7 @@ Walking for the player: Ctrl+Shift+N, region by region to the nearest unexplored
 - L157 `void WalkTowardUnexplored()`
 - L248 `void WalkToNearestLoot()`
 - L269 `bool WalkThenAct(void* target, uint32_t handle, const char* name, bool refused, bool walkOnly)`: The region walk to a target in another region, and on arrival the request again: act on it, or with `walkOnly` walk up to it.
-- L329 `bool WalkThenInteract(void* target, uint32_t handle, const char* name)`
-- L333 `bool RescueWalk(void* target, const char* name, bool act)`
-- L338 `void TickExploreChain()`
-- L392 `void PollWalkHotkeys()`
+- L336 `bool WalkThenInteract(void* target, uint32_t handle, const char* name)`
+- L340 `bool RescueWalk(void* target, const char* name, bool act)`
+- L345 `void TickExploreChain()`
+- L399 `void PollWalkHotkeys()`
