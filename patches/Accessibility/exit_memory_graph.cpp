@@ -122,9 +122,24 @@ std::string ExitToward(const Graph& g, int hop, Vector* outPos) {
     return std::string();
 }
 
+namespace {
+
+// True when the player walks to `targetPos` in a straight line: on the same
+// storey, with no wall between.
+bool InPlainReach(const Graph& g, const Vector& targetPos) {
+    const float dz = g.player.z - targetPos.z;
+    return dz <= acc::engine::kWallCrossZToleranceM &&
+           dz >= -acc::engine::kWallCrossZToleranceM &&
+           acc::spatial::wall_surfaces::StraightStepFree(g.player, targetPos);
+}
+
+}  // namespace
+
 // The way from the player to `targetPos`, which lies in region index `t`.
-// The walk is player -> centre of the first region on the way -> centre to
-// centre -> the target, never less than the straight line.
+// In plain reach the walk is the straight line: two regions of one open room
+// have centres far apart while the target stands a few steps away. Else it
+// is player -> centre of the first region on the way -> centre to centre ->
+// the target, never less than the straight line.
 Route RouteToIndex(const Graph& g, int t, const Vector& targetPos) {
     Route r;
     if (g.si < 0 || t < 0 || t >= static_cast<int>(g.nodes.size())) return r;
@@ -136,10 +151,12 @@ Route RouteToIndex(const Graph& g, int t, const Vector& targetPos) {
         const int hop = g.hopOpen[t];
         r.kind = Route::Open;
         r.via  = ExitToward(g, hop, nullptr);
-        float m = DistXY(g.player, g.nodes[hop].centre) +
-                  (g.distOpen[t] - g.distOpen[hop]) +
-                  DistXY(g.nodes[t].centre, targetPos);
-        m = (std::max)(m, DistXY(g.player, targetPos));
+        float m = DistXY(g.player, targetPos);
+        if (!InPlainReach(g, targetPos)) {
+            m = (std::max)(m, DistXY(g.player, g.nodes[hop].centre) +
+                                  (g.distOpen[t] - g.distOpen[hop]) +
+                                  DistXY(g.nodes[t].centre, targetPos));
+        }
         r.walkM = acc::paths::RoundWalk(m, kWalkRoundM);
         return r;
     }
