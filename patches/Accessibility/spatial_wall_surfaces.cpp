@@ -92,6 +92,15 @@ bool OverWalkableFloor(const Vector& p) {
     return acc::engine::OverWalkableFloor(g_floor_tris, g_floor_tri_count, p);
 }
 
+bool StraightStepFree(const Vector& from, const Vector& to) {
+    if (!OverWalkableFloor(from)) return true;
+    if (!OverWalkableFloor(to)) return false;
+    if (g_wall_count <= 0) return true;
+    Vector hit{};
+    return !acc::engine::SegmentCrossesWalkmesh(g_walls, g_wall_count, from, to, hit,
+                                                /*ignoreZ=*/true);
+}
+
 int FloorZCandidatesAt(float x, float y, float* outZ, int maxOut) {
     if (!outZ || maxOut <= 0 || g_floor_tri_count <= 0) return 0;
 

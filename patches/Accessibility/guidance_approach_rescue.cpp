@@ -179,20 +179,7 @@ int NearbyCreatures(const Vector& pc, float radius, Vector* outPos,
     return n;
 }
 
-// True when the PC can step from `pc` to `c` in a straight line: `c` lies over
-// walkable floor and no wall stands between. Also true when the floor cache
-// cannot judge (not built, or the PC itself reads as off the floor).
-bool StraightStepFree(const Vector& pc, const Vector& c) {
-    namespace ws = acc::spatial::wall_surfaces;
-    if (!ws::OverWalkableFloor(pc)) return true;
-    if (!ws::OverWalkableFloor(c)) return false;
-    const acc::engine::WallEdge* walls = nullptr;
-    int wallCount = 0;
-    if (!ws::GetCachedWalls(walls, wallCount)) return true;
-    Vector hit{};
-    return !acc::engine::SegmentCrossesWalkmesh(walls, wallCount, pc, c, hit,
-                                                /*ignoreZ=*/true);
-}
+using acc::spatial::wall_surfaces::StraightStepFree;
 
 // Pick a sidestep point kSidestepDist from `pc`: as far from nearby creatures
 // as possible, leaning toward the target, but never straight at it (that line

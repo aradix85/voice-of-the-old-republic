@@ -57,4 +57,9 @@ bool FloorSpotNear(const Vector& p, float maxM, Vector& outSpot);
 // first rebuild.
 bool OverWalkableFloor(const Vector& p);
 
+// True when a creature can step from `from` to `to` in a straight line: `to`
+// lies over walkable floor and no wall stands between. Also true when the
+// caches cannot judge (not built, or `from` itself reads as off the floor).
+bool StraightStepFree(const Vector& from, const Vector& to);
+
 }  // namespace acc::spatial::wall_surfaces
