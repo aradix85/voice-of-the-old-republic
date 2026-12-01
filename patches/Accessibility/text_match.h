@@ -33,6 +33,13 @@ bool MatchesWithTokens(const char* rendered, const char* stored);
 // end. A brace that is never closed stays.
 std::string WithoutBraces(const char* s);
 
+// The notes in braces of a text that says nothing else, without their braces
+// and joined by ". ": what the writers put down for a moment of a scene that
+// has no line ("{Bao-Dur repulsor strikes the shield}"). Empty when the text
+// has words of its own, where a note is a direction for the voice actor, and
+// when it has no note.
+std::string NotesOfWordlessText(const char* s);
+
 // MatchesWithTokens for a dialogue line against its TLK text. KOTOR 2's TLK
 // opens or splits thousands of lines with an acting direction in braces
 // ("{Equip weapon}") that the engine does not show; those are left out of

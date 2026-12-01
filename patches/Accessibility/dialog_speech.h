@@ -11,6 +11,14 @@ namespace acc::dialog_speech {
 // Idle when no dialog panel is mounted.
 void Tick();
 
+// The text of the entry the engine is about to show, as the conversation
+// file has it: the tokens unfilled and the writers' notes in braces still in.
+// From the hook in CGuiInGame::HandleDialogEntry (KOTOR 2). An entry that is
+// nothing but notes is a moment of the scene without a line, and the notes
+// say what happens in it: they are spoken once the panel shows that moment,
+// with no line and no reply.
+void NoteEntryText(const char* raw);
+
 // True when someone else speaks the open conversation's line. False for a
 // message nobody speaks: a script's notice, such as the one at the rim of a
 // desert, also when the script has the player hold it with herself (the ramp

@@ -12,6 +12,7 @@ EXPORTS
     OnUpdate
     OnSetMoveToModuleString
     OnSetMoveToModuleStringK2
+    OnDialogEntryTextK2
     OnPlayFootstep
     OnCalculatePitchVarianceFrequency
     OnSwitchToSWInGameGui

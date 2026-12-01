@@ -985,3 +985,44 @@ consumed_exit_address = 0x00412cbe
 [[hooks.parameters]]
 source = "ecx"
 type = "pointer"
+
+# ============================================================================
+# Dialogue — the entry's text before the writers' notes are stripped
+# ============================================================================
+# CGuiInGame::HandleDialogEntry @0x007CBF60 (K1 0x00631D80; identity in
+# engine_offsets_fields.h at kGuiInGameDialogSpeaker). KOTOR 2's writers left
+# notes in braces in the text; an entry of a wordless moment is nothing but
+# such a note ("{Kreia walks up to the console}"). The token parser at
+# 0x0071EBD0 drops them — it is the only function in the binary that compares
+# against both '{' and '}' — so the message label and the Messages Log never
+# hold them. This hook reads the text before that parser runs.
+#
+#   007cc048: 8b 55 20              MOV EDX,[EBP+0x20]    ; entry text, CExoString*
+#   007cc04b: 52                    PUSH EDX
+#   007cc04c: 8d 4d ec              LEA ECX,[EBP-0x14]    ; local CExoString
+#   007cc04f: e8 9c 75 f6 ff        CALL 0x007335f0       ; copy constructor
+#   007cc054: c7 45 fc 00 00 00 00  MOV dword [EBP-4],0   ← hook here, 7 bytes
+#   007cc05b: a1 a4 b4 a1 00        MOV EAX,[0x00a1b4a4]  ; resume point
+#   ...
+#   007cc101: 8d 45 ec              LEA EAX,[EBP-0x14]
+#   007cc104: 50                    PUSH EAX
+#   007cc108: e8 c3 2a f5 ff        CALL 0x0071ebd0       ; parser, in place
+#
+# The path to the cut is unconditional: the only jump into this stretch lands
+# on 0x007cc048, the end of the reply loop. The cut instruction writes the SEH
+# state through EBP and relocates as it stands; the resume point loads EAX
+# before reading it.
+[[hooks]]
+address = 0x007cc054
+type = "detour"
+function = "OnDialogEntryTextK2"
+
+# c7 45 fc 00 00 00 00  MOV dword ptr [EBP-0x4], 0
+original_bytes = [0xc7, 0x45, 0xfc, 0x00, 0x00, 0x00, 0x00]
+
+skip_original_bytes = false
+exclude_from_restore = []
+
+[[hooks.parameters]]
+source = "ebp"
+type = "pointer"

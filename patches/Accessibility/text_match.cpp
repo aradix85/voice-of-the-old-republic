@@ -104,6 +104,23 @@ std::string WithoutBraces(const char* s) {
     return out;
 }
 
+std::string NotesOfWordlessText(const char* s) {
+    if (!s || !WithoutBraces(s).empty()) return "";
+    std::string out;
+    for (; *s; ++s) {
+        if (*s != '{') continue;
+        const char* close = std::strchr(s, '}');
+        if (!close) break;
+        const std::string note = WithoutBraces(std::string(s + 1, close).c_str());
+        if (!note.empty()) {
+            if (!out.empty()) out += out.back() == '.' ? " " : ". ";
+            out += note;
+        }
+        s = close;
+    }
+    return out;
+}
+
 bool MatchesDialogLine(const char* rendered, const char* stored) {
     if (!rendered || !stored) return false;
     const std::string r = WithoutBraces(rendered);

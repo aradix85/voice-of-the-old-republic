@@ -96,3 +96,22 @@ TEST_CASE("WithoutBraces drops a note in braces wherever it stands") {
     CHECK(WithoutBraces("Open { brace") == "Open { brace");
     CHECK(WithoutBraces("{Only a note}").empty());
 }
+
+TEST_CASE("NotesOfWordlessText gives the notes of a text that says nothing else") {
+    using acc::text::NotesOfWordlessText;
+    CHECK(NotesOfWordlessText("{Bao-Dur repulsor strikes the shield}") ==
+          "Bao-Dur repulsor strikes the shield");
+    CHECK(NotesOfWordlessText("  {open droid door} ") == "open droid door");
+    CHECK(NotesOfWordlessText("{Walks up to the first shield}{He raises his arm}") ==
+          "Walks up to the first shield. He raises his arm");
+    CHECK(NotesOfWordlessText("{Taken to 231TEL.} {Fade out}") == "Taken to 231TEL. Fade out");
+    // A line with words keeps its note to itself: a direction for the actor.
+    CHECK(NotesOfWordlessText("{Emphasis at the end}Same reason you ever put up shields.").empty());
+    CHECK(NotesOfWordlessText("I see. {Pause} Go on.").empty());
+    CHECK(NotesOfWordlessText("").empty());
+    CHECK(NotesOfWordlessText("{}").empty());
+    CHECK(NotesOfWordlessText("{ }").empty());
+    CHECK(NotesOfWordlessText(nullptr).empty());
+    // A brace that is never closed is text, as WithoutBraces has it.
+    CHECK(NotesOfWordlessText("{never closed").empty());
+}

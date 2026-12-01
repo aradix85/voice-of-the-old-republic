@@ -14,10 +14,13 @@
 #include "menus_modsettings.h"
 #include "speech.h"
 #include "strings.h"
+#include "text_match.h"
 #include "transitions.h"
 #include "tutorial_hints.h"
 #include "locked_recall.h"
 #include "tutorial_popup.h"
+
+#include <string>
 
 namespace acc::dialog_speech {
 
@@ -151,30 +154,62 @@ void TickComputerRows(void* panel) {
 // as long as it lasts and takes the game for frozen (the Star Map on Korriban,
 // patch-20261120-115903). After kWordlessSceneMs of that the scene is named
 // once, and its end is named when the panel closes.
+//
+// KOTOR 2's writers put down what happens in such a moment, as a note in
+// braces that is the entry's whole text ("{Kreia walks up to the console}").
+// Where the entry on screen has such notes they are spoken as the stretch
+// begins, and they stand in for the name.
 constexpr DWORD kWordlessSceneMs = 2500;
 
 struct WordlessScene {
     DWORD since;  // tick the wordless stretch began at, 0 when words are up
-    bool  told;   // the scene has been named, so its end is owed
+    bool  noted;  // the writers' notes said what happens in this stretch
+    bool  told;   // the scene has lasted long enough that its end is owed
 };
-WordlessScene s_wordless = { 0, false };
+WordlessScene s_wordless = { 0, false, false };
+
+// The notes of the latest entry when it says nothing else (NoteEntryText),
+// until a wordless stretch speaks them. Every entry replaces them. An entry
+// can come without a panel (a bark), and then nothing takes them up: after
+// kEntryNotesMs they are no longer the entry on screen.
+constexpr DWORD kEntryNotesMs = 3000;
+
+struct EntryNotes {
+    char  text[1024];
+    DWORD at;
+};
+EntryNotes s_entryNotes = { "", 0 };
 
 void TickWordlessScene(const DialogPanelMatch& m, bool hasLine) {
     const bool cinematic = m.kind == acc::engine::PanelKind::DialogCinematic ||
                            m.kind == acc::engine::PanelKind::DialogCinematicCopy;
     if (!cinematic || hasLine || acc::engine::ReadDialogReplyCount() > 0) {
         s_wordless.since = 0;
+        s_wordless.noted = false;
         return;
     }
     const DWORD now = GetTickCount();
-    if (s_wordless.since == 0) {
-        s_wordless.since = now;
-    } else if (!s_wordless.told && now - s_wordless.since >= kWordlessSceneMs) {
+    if (s_wordless.since == 0) s_wordless.since = now;
+    if (s_entryNotes.text[0] != '\0') {
+        if (now - s_entryNotes.at < kEntryNotesMs) {
+            acc::speech::Speak(s_entryNotes.text, /*interrupt=*/false);
+            acclog::Write("Dialog.Speech", "wordless entry's notes -> [%.300s]",
+                          s_entryNotes.text);
+            s_wordless.noted = true;
+        }
+        s_entryNotes.text[0] = '\0';
+    }
+    if (!s_wordless.told && now - s_wordless.since >= kWordlessSceneMs) {
         s_wordless.told = true;
-        acc::speech::Speak(acc::strings::Get(acc::strings::Id::SceneWithoutWords),
-                           /*interrupt=*/false);
-        acclog::Write("Dialog.Speech", "wordless scene named (panel=%p kind=%s)",
-                      m.panel, acc::engine::PanelKindName(m.kind));
+        if (!s_wordless.noted) {
+            acc::speech::Speak(
+                acc::strings::Get(acc::strings::Id::SceneWithoutWords),
+                /*interrupt=*/false);
+        }
+        acclog::Write("Dialog.Speech",
+                      "wordless scene named (panel=%p kind=%s noted=%d)",
+                      m.panel, acc::engine::PanelKindName(m.kind),
+                      s_wordless.noted ? 1 : 0);
     }
 }
 
@@ -184,7 +219,8 @@ void EndWordlessScene() {
                            /*interrupt=*/false);
         acclog::Write("Dialog.Speech", "wordless scene over");
     }
-    s_wordless = { 0, false };
+    s_wordless = { 0, false, false };
+    s_entryNotes.text[0] = '\0';
 }
 
 // The main dialog panel: the NPC line, a terminal's output, and R to repeat
@@ -368,4 +404,29 @@ void Tick() {
     TickBark();
 }
 
+void NoteEntryText(const char* raw) {
+    const std::string notes = acc::text::NotesOfWordlessText(raw);
+    strncpy_s(s_entryNotes.text, notes.c_str(), _TRUNCATE);
+    s_entryNotes.at = GetTickCount();
+    acclog::Write("Dialog.Speech", "entry text [%.300s] notes=%d", raw,
+                  notes.empty() ? 0 : 1);
+}
+
 }  // namespace acc::dialog_speech
+
+// CGuiInGame::HandleDialogEntry @0x007CBF60 on KOTOR 2, hooked at 0x007CC054:
+// right after the entry's text (the CExoString argument at [EBP+0x20]) is
+// copied into the local at [EBP-0x14], and before the token parser strips the
+// writers' notes out of that copy. The label and the Messages Log only ever
+// get the stripped text, so this is the one place the notes can be read.
+// Witnesses are in kotor2.hooks.toml.
+extern "C" __declspec(dllexport)
+void __cdecl OnDialogEntryTextK2(void* ebp) {
+    if (!acc::game::IsKotor2() || !ebp) return;
+
+    // An empty entry reads as "", and still replaces the notes of the last.
+    char raw[1024] = "";
+    acc::engine::ReadCExoString(static_cast<char*>(ebp) - 0x14, /*offset=*/0,
+                                raw, sizeof(raw));
+    acc::dialog_speech::NoteEntryText(raw);
+}
