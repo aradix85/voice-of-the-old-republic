@@ -6,8 +6,9 @@
 #include "furniture_footprints.h"
 
 using acc::engine::WallEdge;
-using acc::guidance::furniture::AppendWalls;
 using acc::guidance::furniture::Face;
+using acc::guidance::furniture::Holds;
+using acc::guidance::furniture::InTheWay;
 using acc::guidance::furniture::Set;
 
 namespace {
@@ -20,11 +21,28 @@ void AddCrate(std::vector<Face>& faces, float x, float y, float z, int piece) {
 
 std::vector<WallEdge> WallsFor(const Vector& a, const Vector& b) {
     std::vector<WallEdge> walls;
-    AppendWalls(a, b, walls);
+    std::vector<Face> faces;
+    InTheWay(a, b, walls, faces);
     return walls;
 }
 
 }  // namespace
+
+TEST_CASE("The faces of the pieces in the way are the floor they take up") {
+    std::vector<Face> all;
+    AddCrate(all, 10, 10, 0, 0);
+    AddCrate(all, 20, 10, 0, 1);
+    Set(all.data(), static_cast<int>(all.size()));
+    std::vector<WallEdge> walls;
+    std::vector<Face> faces;
+    InTheWay(Vector{0, 0, 0}, Vector{21, 11, 0}, walls, faces);   // the goal lies in the second crate
+    REQUIRE(faces.size() == 2);
+    CHECK(Holds(faces.data(), 2, Vector{11, 11, 0}));
+    CHECK(Holds(faces.data(), 2, Vector{10.5f, 11.5f, 0}));
+    CHECK_FALSE(Holds(faces.data(), 2, Vector{21, 11, 0}));
+    CHECK_FALSE(Holds(faces.data(), 2, Vector{5, 5, 0}));
+    CHECK_FALSE(Holds(nullptr, 0, Vector{11, 11, 0}));
+}
 
 TEST_CASE("Every side of every face of a piece is a wall") {
     std::vector<Face> faces;

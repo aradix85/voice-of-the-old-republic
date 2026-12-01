@@ -34,11 +34,15 @@ constexpr int kMaxFaces = 4096;
 // Replaces the set. Faces beyond kMaxFaces are left out.
 void Set(const Face* faces, int count);
 
-// Appends, as walls, the sides of every piece that holds neither a nor b on
-// the floor plan and stands at the height of one of them (within
-// kWallCrossZToleranceM): a walk to or from a piece is not kept off it, and
-// furniture on another deck is not in the way.
-void AppendWalls(const Vector& a, const Vector& b,
-                 std::vector<acc::engine::WallEdge>& out);
+// The pieces in the way of a walk from a to b: every piece that holds neither
+// of the two on the floor plan and stands at the height of one of them (within
+// kWallCrossZToleranceM). A walk to or from a piece is not kept off it, and
+// furniture on another deck is not in the way. Appends their sides to `walls`
+// and their faces, the floor they take up, to `faces`.
+void InTheWay(const Vector& a, const Vector& b,
+              std::vector<acc::engine::WallEdge>& walls, std::vector<Face>& faces);
+
+// True when p lies in one of the faces on the floor plan.
+bool Holds(const Face* faces, int count, const Vector& p);
 
 }  // namespace acc::guidance::furniture

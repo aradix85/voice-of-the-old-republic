@@ -28,20 +28,22 @@ bool Standable(const FloorQuery& q, const Vector& p);
 // width on either side.
 bool WideClear(const FloorQuery& q, const Vector& a, const Vector& b);
 
-// How far round the two ends FindFloorRoute looks: a way that needs a wider
-// detour is the nav graph's job.
+// How far round the two ends FindFloorRoute looks first.
 constexpr float kFloorSearchMarginM = 8.0f;
 
 // Appends the corners of a way from `from` to `to` to `out`, `to` last and
 // `from` left out; every leg keeps a creature's shoulder width off the walls
-// where the floor allows. False, and `out` untouched, when the two ends lie
-// too far apart for the search or no way joins them within `marginM` of them.
+// where the floor allows. The search looks `marginM` round the two ends and
+// twice as far each time that holds no way. False, and `out` untouched, when
+// an end stands off the floor, the two lie too far apart, or the search has
+// cost what a keypress may without finding a way.
 bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to,
                     std::vector<Vector>& out, float marginM = kFloorSearchMarginM);
 
 // The straight leg from `from` to `to` crosses no wall, but things stand on
 // the floor that the area's walkmesh does not know (furniture_footprints.h).
-// `obstacles` asks about those alone, `all` about them and the walls. Appends
+// `obstacles` asks about those alone (its floor is every spot that lies in
+// none of them), `all` about them and the walls. Appends
 // the corners of a way that keeps a creature's shoulder width off them, `to`
 // last and `from` left out: the leg itself where it is that open, and a way
 // over the floor round each stretch where it is not. A stretch the floor has

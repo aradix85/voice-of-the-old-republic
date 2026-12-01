@@ -15,8 +15,10 @@ namespace {
 
 using acc::engine::navgraph::NavGraphSnapshot;
 
-bool FloorUnder(const Vector& p, void* /*ctx*/) {
-    return acc::spatial::wall_surfaces::OverWalkableFloor(p);
+bool FloorUnder(const Vector& p, void* ctx) {
+    const WallSet* set = static_cast<const WallSet*>(ctx);
+    return acc::spatial::wall_surfaces::OverWalkableFloor(p) &&
+           !furniture::Holds(set->taken, set->takenCount, p);
 }
 
 bool NoWallBetween(const Vector& a, const Vector& b, void* ctx) {

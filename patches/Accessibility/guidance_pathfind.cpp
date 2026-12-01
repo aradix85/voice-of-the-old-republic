@@ -145,22 +145,32 @@ bool ClearOfZones(const std::vector<acc::engine::WallEdge>& zoneWalls,
         /*ignoreZ=*/true);
 }
 
+// The furniture in the way of one path (furniture_footprints.h): its sides
+// and the floor it takes up.
+struct Furniture {
+    std::vector<acc::engine::WallEdge>           walls;
+    std::vector<acc::guidance::furniture::Face>  faces;
+};
+
 // Replaces each leg of the way from `start` through `waypoints` that crosses
 // a wall by a way over the floor, where there is one. The nav graph knows the
 // long way; its ends (from the player to the first node, from the last node
 // to the goal) lie where it has no node, and a path file can miss a whole
 // room: KOTOR 2's 005EBO has no point in the Ebon Hawk's port dormitory,
 // where three boarders are put down. A leg that crosses no wall is led round
-// the furniture it crosses or grazes (furniture_footprints.h), whose sides
-// `furniture` holds. Returns how many legs still cross a wall.
+// the furniture it crosses or grazes. Returns how many legs still cross a
+// wall.
 int FloorBlockedLegs(const Vector& start, std::vector<Vector>& waypoints,
                      const acc::engine::WallEdge* walls, int wallCount,
-                     const std::vector<acc::engine::WallEdge>& furniture) {
+                     const Furniture& furniture) {
     std::vector<acc::engine::WallEdge> everything(walls, walls + wallCount);
-    everything.insert(everything.end(), furniture.begin(), furniture.end());
+    everything.insert(everything.end(), furniture.walls.begin(), furniture.walls.end());
+    const int faceCount = static_cast<int>(furniture.faces.size());
     WallSet wallSet{walls, wallCount};   // the zones' outlines among them
-    WallSet allSet{everything.data(), static_cast<int>(everything.size())};
-    WallSet furnitureSet{furniture.data(), static_cast<int>(furniture.size())};
+    WallSet allSet{everything.data(), static_cast<int>(everything.size()),
+                   furniture.faces.data(), faceCount};
+    WallSet furnitureSet{furniture.walls.data(), static_cast<int>(furniture.walls.size()),
+                         furniture.faces.data(), faceCount};
     const FloorQuery wallQuery      = FloorQueryOver(wallSet);
     const FloorQuery query          = FloorQueryOver(allSet);
     const FloorQuery furnitureQuery = FloorQueryOver(furnitureSet);
@@ -299,8 +309,8 @@ bool ComputePath(void* area,
     // The furniture stands on floor the graph's links and the walls know
     // nothing of: the legs of the finished way are led round it.
     acc::guidance::furniture::Refresh(area);
-    std::vector<acc::engine::WallEdge> furniture;
-    acc::guidance::furniture::AppendWalls(start, goal, furniture);
+    Furniture furniture;
+    acc::guidance::furniture::InTheWay(start, goal, furniture.walls, furniture.faces);
     std::vector<acc::engine::WallEdge> wallsAndZones;
     if (haveZones) {
         if (haveWalls) wallsAndZones.assign(walls, walls + wallCount);

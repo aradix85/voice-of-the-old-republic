@@ -8,17 +8,21 @@
 #include "engine_area.h"      // WallEdge
 #include "engine_navgraph.h"  // NavGraphSnapshot
 #include "floor_route.h"      // FloorQuery
+#include "furniture_footprints.h"
 
 namespace acc::guidance {
 
-// The walls a floor question is asked against.
+// The walls a floor question is asked against, and the faces of furniture
+// whose floor counts as none (furniture_footprints.h).
 struct WallSet {
     const acc::engine::WallEdge* walls;
     int                          count;
+    const furniture::Face*       taken      = nullptr;
+    int                          takenCount = 0;
 };
 
-// The floor of the area the wall cache holds, and `set` as its walls. `set`
-// must outlive the query.
+// The floor of the area the wall cache holds but for what `set` has taken,
+// and `set` as its walls. `set` must outlive the query.
 FloorQuery FloorQueryOver(WallSet& set);
 
 // SnapshotNavGraph, with the nodes behind doors added once the wall cache

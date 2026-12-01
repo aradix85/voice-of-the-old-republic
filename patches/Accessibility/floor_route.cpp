@@ -4,8 +4,10 @@
 
 #include <algorithm>
 #include <cmath>
-
-#include "shortest_paths.h"
+#include <functional>
+#include <limits>
+#include <queue>
+#include <utility>
 
 namespace acc::guidance {
 
@@ -19,18 +21,132 @@ constexpr float kShoulderM = 0.5f;
 // The grid the search walks. A quarter of a metre leaves two cells in the
 // middle of a doorway with 1.5 m of floor between the frames.
 constexpr float kCellM = 0.25f;
-// A box wider than this costs more than a keypress may: no search.
-constexpr float kMaxSideM = 40.0f;
+// A box wider than this is not searched, and the floor is asked about this
+// many cells at most, over all the boxes of one search: more costs more than
+// a keypress may.
+constexpr float kMaxSideM      = 80.0f;
+constexpr int   kMaxCellsAsked = 20000;
 // An end hangs on the grid cells this near to it.
 constexpr float kAttachM = 1.0f;
 
 // RoundObstacles: the leg is tried in pieces of this length, and closed
 // pieces with fewer than this many open ones between them are gone round in
 // one. A piece of furniture is a metre or two across, so the way round it
-// lies within a few metres of the leg.
+// mostly lies within a few metres of the leg; the search widens for what is
+// larger.
 constexpr float kProbeM       = 1.0f;
 constexpr int   kJoinPieces   = 3;
 constexpr float kRoundMarginM = 3.0f;
+
+enum class Search { Found, NoWay, GaveUp };
+
+// The shortest way over the grid cells of the box `marginM` round the two
+// ends, the cells from the first after `from` to `to` itself. NoWay when the
+// box holds none: a wider one may. GaveUp when an end hangs on no cell (a spot
+// off the floor), the box is too wide, or `asked`, the cells the floor was
+// asked about so far, passes its limit.
+Search SearchBox(const FloorQuery& q, const Vector& from, const Vector& to, float marginM,
+                 int& asked, std::vector<Vector>& cells) {
+    const float minX = (std::min)(from.x, to.x) - marginM;
+    const float minY = (std::min)(from.y, to.y) - marginM;
+    const float sideX = (std::max)(from.x, to.x) + marginM - minX;
+    const float sideY = (std::max)(from.y, to.y) + marginM - minY;
+    if (sideX > kMaxSideM || sideY > kMaxSideM) return Search::GaveUp;
+    const int w = static_cast<int>(sideX / kCellM) + 1;
+    const int h = static_cast<int>(sideY / kCellM) + 1;
+    const auto cellPos = [&](int i, int j) {
+        return Vector{minX + static_cast<float>(i) * kCellM,
+                      minY + static_cast<float>(j) * kCellM, from.z};
+    };
+
+    // Asked once per cell, and only for the cells the search comes to.
+    std::vector<signed char> known(static_cast<size_t>(w) * h, -1);
+    const auto standable = [&](int i, int j) {
+        signed char& s = known[static_cast<size_t>(j) * w + i];
+        if (s < 0) {
+            ++asked;
+            s = Standable(q, cellPos(i, j)) ? 1 : 0;
+        }
+        return s == 1;
+    };
+
+    // An end hangs on the cells round it: the cell and how far off it lies.
+    using Hold = std::pair<int, float>;
+    const auto hangOn = [&](const Vector& end) {
+        std::vector<Hold> on;
+        const int ci = static_cast<int>((end.x - minX) / kCellM);
+        const int cj = static_cast<int>((end.y - minY) / kCellM);
+        const int reach = static_cast<int>(kAttachM / kCellM) + 1;
+        for (int j = (std::max)(0, cj - reach); j <= (std::min)(h - 1, cj + reach); ++j) {
+            for (int i = (std::max)(0, ci - reach); i <= (std::min)(w - 1, ci + reach); ++i) {
+                if (!standable(i, j)) continue;
+                const Vector p = cellPos(i, j);
+                const float d = DistXY(end, p);
+                if (d <= kAttachM && q.clear(end, p, q.ctx)) on.emplace_back(j * w + i, d);
+            }
+        }
+        return on;
+    };
+    const std::vector<Hold> fromOn = hangOn(from);
+    const std::vector<Hold> toOn   = hangOn(to);
+    if (fromOn.empty() || toOn.empty()) return Search::GaveUp;
+
+    // Nodes: the cells, then the two ends. A* toward `to`, the cells asked
+    // about as the search comes to them.
+    const int   fromId = w * h;
+    const int   toId   = w * h + 1;
+    const float kFar   = std::numeric_limits<float>::infinity();
+    std::vector<float> cost(static_cast<size_t>(w) * h + 2, kFar);
+    std::vector<int>   prev(static_cast<size_t>(w) * h + 2, -1);
+    std::vector<char>  done(static_cast<size_t>(w) * h + 2, 0);
+    std::vector<float> toLeft(static_cast<size_t>(w) * h, -1.0f);
+    for (const Hold& hold : toOn) toLeft[hold.first] = hold.second;
+
+    using Entry = std::pair<float, int>;   // cost so far plus what is left at least, node
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+    const auto reach = [&](int node, int via, float soFar, float leftAtLeast) {
+        if (soFar >= cost[node]) return;
+        cost[node] = soFar;
+        prev[node] = via;
+        open.emplace(soFar + leftAtLeast, node);
+    };
+    for (const Hold& hold : fromOn) {
+        reach(hold.first, fromId, hold.second,
+              DistXY(cellPos(hold.first % w, hold.first / w), to));
+    }
+
+    static const int kStep[8][2] = {{1, 0}, {0, 1},  {1, 1},   {-1, 1},
+                                    {-1, 0}, {0, -1}, {-1, -1}, {1, -1}};
+    while (!open.empty() && !done[toId]) {
+        const int at = open.top().second;
+        open.pop();
+        if (done[at]) continue;
+        done[at] = 1;
+        if (at == toId) break;
+        if (asked > kMaxCellsAsked) return Search::GaveUp;
+        const int    i = at % w, j = at / w;
+        const Vector p = cellPos(i, j);
+        if (toLeft[at] >= 0.0f) reach(toId, at, cost[at] + toLeft[at], 0.0f);
+        for (const auto& s : kStep) {
+            const int ni = i + s[0], nj = j + s[1];
+            if (ni < 0 || ni >= w || nj < 0 || nj >= h) continue;
+            const int next = nj * w + ni;
+            if (done[next] || !standable(ni, nj)) continue;
+            // Shoulder width on the step too: the ring of a cell lets a corner
+            // in between two of its points.
+            const Vector n = cellPos(ni, nj);
+            if (WideClear(q, p, n)) reach(next, at, cost[at] + DistXY(p, n), DistXY(n, to));
+        }
+    }
+    if (!done[toId]) return Search::NoWay;
+
+    cells.clear();
+    for (int at = toId; at != fromId; at = prev[at]) {
+        cells.push_back(at == toId ? to : cellPos(at % w, at / w));
+    }
+    std::reverse(cells.begin(), cells.end());
+    return Search::Found;
+}
 
 }  // namespace
 
@@ -63,79 +179,15 @@ bool FindFloorRoute(const FloorQuery& q, const Vector& from, const Vector& to,
         return true;
     }
 
-    const float minX = (std::min)(from.x, to.x) - marginM;
-    const float minY = (std::min)(from.y, to.y) - marginM;
-    const float sideX = (std::max)(from.x, to.x) + marginM - minX;
-    const float sideY = (std::max)(from.y, to.y) + marginM - minY;
-    if (sideX > kMaxSideM || sideY > kMaxSideM) return false;
-    const int w = static_cast<int>(sideX / kCellM) + 1;
-    const int h = static_cast<int>(sideY / kCellM) + 1;
-    const auto cellPos = [&](int i, int j) {
-        return Vector{minX + static_cast<float>(i) * kCellM,
-                      minY + static_cast<float>(j) * kCellM, from.z};
-    };
-
-    // Asked once per cell, and only for the cells the search comes to.
-    std::vector<signed char> known(static_cast<size_t>(w) * h, -1);
-    const auto standable = [&](int i, int j) {
-        signed char& s = known[static_cast<size_t>(j) * w + i];
-        if (s < 0) s = Standable(q, cellPos(i, j)) ? 1 : 0;
-        return s == 1;
-    };
-
-    // Nodes: the cells, then the two ends.
-    const int fromId = w * h;
-    const int toId   = w * h + 1;
-    acc::paths::Adjacency adj(static_cast<size_t>(w) * h + 2);
-    const auto link = [&](int a, int b, float len) {
-        adj[a].emplace_back(b, len);
-        adj[b].emplace_back(a, len);
-    };
-    // An end hangs on the cells round it; one that hangs on none (a spot off
-    // the floor) ends the search before the grid is built.
-    const auto attach = [&](const Vector& end, int id) {
-        const int ci = static_cast<int>((end.x - minX) / kCellM);
-        const int cj = static_cast<int>((end.y - minY) / kCellM);
-        const int reach = static_cast<int>(kAttachM / kCellM) + 1;
-        for (int j = (std::max)(0, cj - reach); j <= (std::min)(h - 1, cj + reach); ++j) {
-            for (int i = (std::max)(0, ci - reach); i <= (std::min)(w - 1, ci + reach); ++i) {
-                if (!standable(i, j)) continue;
-                const Vector p = cellPos(i, j);
-                const float d = DistXY(end, p);
-                if (d <= kAttachM && q.clear(end, p, q.ctx)) link(id, j * w + i, d);
-            }
-        }
-        return !adj[id].empty();
-    };
-    if (!attach(from, fromId) || !attach(to, toId)) return false;
-
-    // Each pair of neighbours once: east, north and the two diagonals north.
-    static const int kStep[4][2] = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}};
-    for (int j = 0; j < h; ++j) {
-        for (int i = 0; i < w; ++i) {
-            if (!standable(i, j)) continue;
-            const Vector p = cellPos(i, j);
-            for (const auto& s : kStep) {
-                const int ni = i + s[0], nj = j + s[1];
-                if (ni < 0 || ni >= w || nj >= h) continue;
-                if (!standable(ni, nj)) continue;
-                const Vector n = cellPos(ni, nj);
-                if (q.clear(p, n, q.ctx)) link(j * w + i, nj * w + ni, DistXY(p, n));
-            }
-        }
-    }
-
-    std::vector<float> dist;
-    std::vector<int> firstHop, prev;
-    acc::paths::ShortestPaths(adj, fromId, dist, firstHop, &prev);
-    if (dist[toId] >= acc::paths::kUnreachable) return false;
-
-    // The cells of the way, from the first after `from` to `to`.
+    // A box that holds no way is tried again twice as wide: the way round a
+    // thing as large as a shuttle lies further off than the way round a crate.
+    int asked = 0;
     std::vector<Vector> cells;
-    for (int at = toId; at != fromId; at = prev[at]) {
-        cells.push_back(at == toId ? to : cellPos(at % w, at / w));
+    for (float margin = marginM;; margin *= 2.0f) {
+        const Search found = SearchBox(q, from, to, margin, asked, cells);
+        if (found == Search::GaveUp) return false;
+        if (found == Search::Found) break;
     }
-    std::reverse(cells.begin(), cells.end());
 
     // Straighten: from each corner take the farthest cell a creature can walk
     // straight to, or the next one where even that grazes a wall.
@@ -167,8 +219,13 @@ bool RoundObstacles(const FloorQuery& all, const FloorQuery& obstacles,
         return Vector{from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
                       from.z + (to.z - from.z) * t};
     };
+    // A piece that lies wholly inside an obstacle crosses none of its sides.
     std::vector<char> open(static_cast<size_t>(n));
-    for (int i = 0; i < n; ++i) open[i] = WideClear(obstacles, At(i), At(i + 1)) ? 1 : 0;
+    for (int i = 0; i < n; ++i) {
+        const Vector a = At(i), b = At(i + 1);
+        open[i] = obstacles.floor(a, obstacles.ctx) && obstacles.floor(b, obstacles.ctx) &&
+                  WideClear(obstacles, a, b);
+    }
 
     bool   allRound = true;
     Vector tail     = from;   // where the way stands so far

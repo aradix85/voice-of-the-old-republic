@@ -16,10 +16,27 @@ struct Wall { Vector a, b; };
 struct World {
     std::vector<Rect> floor;
     std::vector<Wall> walls;
+    std::vector<std::vector<Vector>> solids;   // outlines of things that take the floor up
 };
 
+// Even-odd rule.
+inline bool InOutline(const std::vector<Vector>& o, const Vector& p) {
+    bool in = false;
+    for (size_t i = 0, j = o.size() - 1; i < o.size(); j = i++) {
+        if ((o[i].y > p.y) != (o[j].y > p.y) &&
+            p.x < (o[j].x - o[i].x) * (p.y - o[i].y) / (o[j].y - o[i].y) + o[i].x) {
+            in = !in;
+        }
+    }
+    return in;
+}
+
 inline bool FloorUnder(const Vector& p, void* ctx) {
-    for (const Rect& r : static_cast<World*>(ctx)->floor) {
+    const World* w = static_cast<World*>(ctx);
+    for (const std::vector<Vector>& o : w->solids) {
+        if (InOutline(o, p)) return false;
+    }
+    for (const Rect& r : w->floor) {
         if (p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1) return true;
     }
     return false;

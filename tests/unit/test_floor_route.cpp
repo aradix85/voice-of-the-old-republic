@@ -37,11 +37,18 @@ World TwoRooms() {
     return w;
 }
 
+// Walls along the outline; with `solid` the floor inside it counts as none,
+// as under a piece of furniture.
+void AddOutline(World& w, const std::vector<Vector>& corners, bool solid) {
+    for (size_t i = 0; i < corners.size(); ++i) {
+        w.walls.push_back(Wall{corners[i], corners[(i + 1) % corners.size()]});
+    }
+    if (solid) w.solids.push_back(corners);
+}
+
 void AddBox(World& w, float x0, float y0, float x1, float y1) {
-    w.walls.push_back(Wall{Vector{x0, y0, 0}, Vector{x1, y0, 0}});
-    w.walls.push_back(Wall{Vector{x1, y0, 0}, Vector{x1, y1, 0}});
-    w.walls.push_back(Wall{Vector{x1, y1, 0}, Vector{x0, y1, 0}});
-    w.walls.push_back(Wall{Vector{x0, y1, 0}, Vector{x0, y0, 0}});
+    AddOutline(w, {Vector{x0, y0, 0}, Vector{x1, y0, 0}, Vector{x1, y1, 0}, Vector{x0, y1, 0}},
+               /*solid=*/true);
 }
 
 // The north end of the hangar of KOTOR 2's 232tel: open floor, and the six
@@ -59,9 +66,49 @@ World HangarCrates() {
     return w;
 }
 
-// Every leg of the way keeps a creature's width off the crates. With
-// `startsBeside` the first leg only has to cross none: it leaves a spot that
-// stands nearer a crate than that width.
+// The middle of that hangar: the shuttle (the outline of its collision mesh,
+// 15 m by 17 m) and, with `ramp`, the script zone at the foot of its ramp,
+// which opens the shuttle's conversation on whoever steps into it: a zone is
+// an outline to stay out of, with floor inside.
+World HangarShuttle(bool ramp) {
+    World w;
+    w.floor = {Rect{46, 80, 86, 116}};
+    AddOutline(w, {Vector{63.7f, 96.5f, 0}, Vector{68.6f, 90.5f, 0}, Vector{73.5f, 89.0f, 0},
+                   Vector{76.0f, 91.0f, 0}, Vector{75.6f, 96.2f, 0}, Vector{70.8f, 102.2f, 0},
+                   Vector{63.3f, 106.4f, 0}, Vector{61.3f, 104.8f, 0}}, /*solid=*/true);
+    if (ramp) {
+        AddOutline(w, {Vector{68.3f, 88.8f, 0}, Vector{72.5f, 83.7f, 0}, Vector{80.7f, 89.9f, 0},
+                       Vector{76.6f, 95.5f, 0}}, /*solid=*/false);
+    }
+    return w;
+}
+
+float PointToSegment(const Vector& p, const Vector& a, const Vector& b) {
+    const float dx = b.x - a.x, dy = b.y - a.y;
+    const float len2 = dx * dx + dy * dy;
+    float t = len2 > 0.0f ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2 : 0.0f;
+    t = (std::max)(0.0f, (std::min)(1.0f, t));
+    return std::hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+// How near the leg from a to b comes to a wall of the world; 0 when it
+// crosses one.
+float Clearance(World& w, const Vector& a, const Vector& b) {
+    if (!NoWallBetween(a, b, &w)) return 0.0f;
+    float nearest = 1e9f;
+    for (const Wall& wall : w.walls) {
+        nearest = (std::min)({nearest, PointToSegment(a, wall.a, wall.b),
+                              PointToSegment(b, wall.a, wall.b), PointToSegment(wall.a, a, b),
+                              PointToSegment(wall.b, a, b)});
+    }
+    return nearest;
+}
+
+// Every leg of the way keeps off the crates by more than the game asks: it
+// started no walk 0.27 m from one and did at 0.36 m. The search stands only
+// where a ring of half a metre is free, which lets a corner come to 0.46 m.
+// With `startsBeside` the first leg only has to cross none: it leaves a spot
+// that stands nearer a crate than that.
 void CheckKeepsOff(World& crates, const Vector& from, const std::vector<Vector>& way,
                    bool startsBeside = false) {
     Vector at = from;
@@ -69,7 +116,7 @@ void CheckKeepsOff(World& crates, const Vector& from, const std::vector<Vector>&
         if (i == 0 && startsBeside) {
             CHECK(NoWallBetween(at, way[i], &crates));
         } else {
-            CHECK(WideClear(Ask(crates), at, way[i]));
+            CHECK(Clearance(crates, at, way[i]) > 0.4f);
         }
         at = way[i];
     }
@@ -136,6 +183,29 @@ TEST_CASE("A crate with no way round leaves the leg straight and says so") {
     CHECK_FALSE(RoundObstacles(Ask(all), Ask(crate), Vector{1, 2, 0}, Vector{1, 18, 0}, way));
     REQUIRE(way.size() == 1);
     CHECK(way[0].y == doctest::Approx(18.0f));
+}
+
+TEST_CASE("A leg through a thing as large as a shuttle goes round it") {
+    World shuttle = HangarShuttle(/*ramp=*/false);
+    // The link the nav graph's bridge laid across the hangar of 232tel.
+    const Vector from{82.4f, 89.9f, 6.9f}, to{47.7f, 97.2f, 6.9f};
+    std::vector<Vector> way;
+    CHECK(RoundObstacles(Ask(shuttle), Ask(shuttle), from, to, way));
+    REQUIRE(way.size() >= 3);
+    CHECK(way.back().x == doctest::Approx(47.7f));
+    CheckKeepsOff(shuttle, from, way);
+}
+
+TEST_CASE("A wall across the leg with the only way round far off is found by a wider look") {
+    // The ramp's zone stands as a wall, the shuttle behind it: the way round
+    // the two lies 13 m to the side of the straight leg.
+    World hangar = HangarShuttle(/*ramp=*/true);
+    const Vector from{82.4f, 89.9f, 6.9f}, to{47.7f, 97.2f, 6.9f};
+    std::vector<Vector> way;
+    REQUIRE(FindFloorRoute(Ask(hangar), from, to, way));
+    CHECK(way.back().x == doctest::Approx(47.7f));
+    CheckWalkable(hangar, from, way);
+    CheckKeepsOff(hangar, from, way, /*startsBeside=*/true);
 }
 
 TEST_CASE("Open floor between the ends is one straight leg") {
