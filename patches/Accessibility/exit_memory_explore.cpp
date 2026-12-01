@@ -284,8 +284,15 @@ bool WalkThenAct(void* target, uint32_t handle, const char* name, bool refused,
     Graph g;
     if (!BuildGraph(area, player, g)) return false;
     const int t = TargetIndex(g, target, pos);
-    if (t < 0 || g.si < 0 || t == g.si) return false;
-    if (g.distOpen[t] >= kFar || g.hopOpen[t] < 0) return false;
+    if (t < 0 || g.si < 0 || t == g.si || g.distOpen[t] >= kFar || g.hopOpen[t] < 0) {
+        acclog::Trace("ExitMemory", "no region walk to [%s] 0x%08x: its region %d, the "
+                      "player's %d, %s", name ? name : "?", handle, t >= 0 ? g.nodes[t].id : -1,
+                      g.si >= 0 ? g.nodes[g.si].id : -1,
+                      (t < 0 || g.si < 0) ? "one of them unknown"
+                      : t == g.si         ? "the same region"
+                                          : "no open way between them");
+        return false;
+    }
 
     const Route route    = RouteToIndex(g, t, pos);
     const float straight = DistXY(player, pos);
