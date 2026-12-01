@@ -2232,6 +2232,7 @@ enum class Id : int {
     FmtCompanionInTheWay,     // "%s is standing in the way. Switch to them with Tab and step aside."
     FmtCreatureInTheWay,      // "%s is in the way." (after "way blocked", someone beside the PC)
     FmtClosedDoorByTarget,    // "A closed %s stands by it." (after a refusal, a door by the target)
+    FmtClosedDoorOnTheWay,    // "A closed %s stands in the way." (after "way blocked", a door the mod's path runs through)
     FmtWaitingForParty,       // "Waiting for %s" (a walk out of the area holds for the companions)
     FmtWalkingOnWithout,      // "Walking on without %s" (the hold ends, they are not coming)
     FmtStayedBehind,          // "%s stayed behind." — a walk arrived with companions far off

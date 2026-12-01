@@ -343,6 +343,31 @@ bool SpeakClosedDoor(void* door, const char* lead) {
     return true;
 }
 
+// The mod's own path ended at a hop that would not start: a closed door
+// between the player and that hop's point, or the one after it, is what
+// stopped it. The game starts no walk through a closed door, and the path
+// knows doors only as gaps in the walls. Says which door, and makes it the
+// target, so the next Enter opens it or names its lock.
+bool SpeakClosedDoorOnTheWay() {
+    Vector pc;
+    if (g_st.routeCount <= 0 || !acc::engine::GetPlayerPosition(pc)) return false;
+    void* door = nullptr;
+    for (int at = g_st.routeAt; !door && at < g_st.routeCount && at <= g_st.routeAt + 1; ++at) {
+        door = ClosedDoorBetween(pc, g_st.route[at], g_st.targetObj);
+    }
+    char name[64] = "";
+    if (!door || !acc::engine::GetObjectName(door, name, sizeof(name)) || !name[0]) {
+        return false;
+    }
+    char msg[128];
+    std::snprintf(msg, sizeof(msg),
+                  acc::strings::Get(acc::strings::Id::FmtClosedDoorOnTheWay), name);
+    acc::speech::Speak(msg, /*interrupt=*/false);
+    acc::narrated_target::Stamp(door, acc::engine::GetObjectHandle(door));
+    acclog::Write("Approach", "closed door on the path, the target now -> [%s]", msg);
+    return true;
+}
+
 // Feedback-router rule: the engine's own refusal of an attack or a use it
 // cannot path to ("Unable to reach target!", Bash on a sarcophagus behind its
 // door). Claims the line only when there is a door to name after it.
@@ -1106,7 +1131,7 @@ void OnBlocked(DWORD stalledMs) {
                               acc::strings::Get(acc::strings::Id::InteractWayBlocked));
                 acc::speech::Speak(msg, /*interrupt=*/true);
             }
-            if (ResolveTargetPos(tgt)) {
+            if (!SpeakClosedDoorOnTheWay() && ResolveTargetPos(tgt)) {
                 SpeakClosedDoor(ClosedDoorBy(tgt, g_st.targetObj), nullptr);
             }
         }
