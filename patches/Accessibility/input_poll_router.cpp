@@ -14,6 +14,7 @@
 #include "combat_diag.h"     // LeaderIsAttacking: R while already attacking
 #include "combat_query.h"
 #include "combat_queue.h"
+#include "default_action_aim.h"
 #include "engine_area.h"
 #include "engine_input.h"
 #include "engine_levelup.h"
@@ -202,11 +203,13 @@ bool RouteToOverlay(const Edges& e) {
 // Bare R: the engine's "default action on current target" fires on its own;
 // this adds the spoken pre-roll from the live descriptor, read-only. Not
 // where another consumer owns R (dialog repeat, the floor puzzle's board
-// read) or a UI panel is in front.
+// read), a UI panel is in front, or the press went to an enemy instead
+// (default_action_aim).
 void AnnounceNativeDefaultAction() {
     if (!hk::Pressed(hk::Action::DialogRepeatLine) ||
         acc::engine::HasActiveDialogPanel() || acc::floor_puzzle::IsActive() ||
-        acc::engine::IsForegroundUiBlocking()) {
+        acc::engine::IsForegroundUiBlocking() ||
+        acc::default_aim::AttackEnemyInstead()) {
         return;
     }
     acc::picker::ActionSnapshot snap = {};

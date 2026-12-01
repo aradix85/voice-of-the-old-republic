@@ -6,6 +6,7 @@
 
 #include "combat_diag.h"
 #include "combat_queue.h"
+#include "default_action_aim.h"
 #include "engine_actionbar.h"
 #include "engine_area.h"
 #include "engine_game.h"
@@ -227,6 +228,19 @@ bool TryPuzzleBareR(const InputEvent& ev) {
     return true;
 }
 
+// Bare R whose target is no enemy while an enemy stands near goes to that
+// enemy (default_action_aim): the engine's default action on the same press,
+// a talk with someone who has yielded, is swallowed. Runs after the modifier
+// reservation, so a press that arrives here is a bare one.
+bool TryDefaultActionAim(const InputEvent& ev) {
+    if (ev.value == 0 || ev.code != kInputDefaultAction || !acc::default_aim::OwnsPress()) {
+        return false;
+    }
+    acclog::Write("Diag.ClientHIE", "seq=%u DefaultAction(R) CONSUMED — its target is no "
+                  "enemy and one stands near (attack instead)", ev.seq);
+    return true;
+}
+
 // The engine reads modifier-blind scancodes and has no combos of its own:
 // Shift+4 still fires bare 4. So in-world every modified press is the mod's
 // (a hotkey, or kept free for one) and the engine never sees it; bare keys
@@ -372,7 +386,7 @@ int HandleClientInputEvent(void* this_ptr, void* p1_addr, void* p2_addr) {
     LogEvent(ev, this_ptr);
 
     if (TrySwoopJump(ev) || TryPuzzleBareR(ev) || TryModifierReservation(ev) ||
-        TryOverlayEsc(ev)) {
+        TryDefaultActionAim(ev) || TryOverlayEsc(ev)) {
         return 1;
     }
     PrepareBareActionKey(ev);

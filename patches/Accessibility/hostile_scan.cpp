@@ -9,6 +9,16 @@
 
 namespace acc::hostiles {
 
+bool IsLivingHostile(void* serverObject) {
+    if (!serverObject ||
+        !acc::filter::ObjectMatches(serverObject, acc::filter::CycleCategory::Npc) ||
+        !acc::examine_view::IsHostileCreature(serverObject)) {
+        return false;
+    }
+    const int hp = acc::engine::ReadCreatureCurrentHitPoints(serverObject);
+    return hp != 0 && hp >= -1;  // 0 and below -1 are dead
+}
+
 void* Nearest(const Vector& from, float maxM) {
     void* area = acc::engine::GetCurrentArea();
     if (!area) return nullptr;
@@ -16,10 +26,7 @@ void* Nearest(const Vector& from, float maxM) {
     float bestSq = maxM * maxM;
     acc::engine::AreaObjectIterator it(area);
     while (void* obj = it.Next()) {
-        if (!acc::filter::ObjectMatches(obj, acc::filter::CycleCategory::Npc)) continue;
-        if (!acc::examine_view::IsHostileCreature(obj)) continue;
-        const int hp = acc::engine::ReadCreatureCurrentHitPoints(obj);
-        if (hp == 0 || hp < -1) continue;  // dead
+        if (!IsLivingHostile(obj)) continue;
         Vector q;
         if (!acc::engine::GetObjectPosition(obj, q)) continue;
         const float d2 = DistXYSq(q, from);
