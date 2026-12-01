@@ -1,4 +1,4 @@
-# dialog_speech.h (21 lines)
+# dialog_speech.h (29 lines)
 
 Source: `patches/Accessibility/dialog_speech.h`
 
@@ -7,4 +7,5 @@ Dialog narration, polled each tick: the NPC line (silenced where the speaker's v
 ## Declarations (in source order)
 
 - L12 `void Tick()`: Idle when no dialog panel is mounted.
-- L18 `bool ConversationHasSpeaker()`: True when someone else speaks the open conversation's line.
+- L20 `void NoteEntryText(const char* raw)`: The text of the entry the engine is about to show, as the conversation file has it: the tokens unfilled and the writers' notes in braces still in.
+- L26 `bool ConversationHasSpeaker()`: True when someone else speaks the open conversation's line.

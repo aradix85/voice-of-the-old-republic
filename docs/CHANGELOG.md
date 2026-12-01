@@ -194,6 +194,9 @@ installer, as the pre-release `bridge-latest`.
 - "Combat ends" names a member who is down, also after a fight without kills.
 - A scene with no line and no reply says "Scene without words", and "Scene
   over" when it ends.
+- In KOTOR 2 a moment without a line speaks what its writers noted for it,
+  such as "Bao-Dur repulsor strikes the shield", in place of "Scene without
+  words".
 - A movie in the game says "Movie."
 - A kill no longer cuts off the combat lines before it.
 - The mod and the installer are English only and assume the English game.
@@ -933,6 +936,18 @@ installer, as the pre-release `bridge-latest`.
   words" after two and a half seconds, and "Scene over" when it closes. Such a
   scene plays in silence — the Star Map opening, a door blown up, a dream —
   and was taken for a frozen game.
+- KOTOR 2's writers left notes in braces in the conversation text, and a
+  moment of a scene without a line is an entry that is nothing but such a
+  note: "{Bao-Dur repulsor strikes the shield}", "{Fade out}". The mod speaks
+  those notes, without the braces, as the moment begins, and they take the
+  place of "Scene without words"; "Scene over" still follows a moment that
+  lasted two and a half seconds. The game strips every note before it shows
+  or logs a line, so the mod reads the text as the entry arrives. A note in a
+  line that has words stays unspoken: there it is a direction for the voice
+  actor. A note-only entry that offers replies is not spoken either. The
+  notes are the writers' own working text: some address the programmer
+  ("Gameplay Programmer: ...") and are spoken as they stand. KOTOR 1 has no
+  such notes.
 - A movie that starts in the game says "Movie.": a flight, a ship breaking
   up. The game takes no key while it plays and most have no words. Not said
   for the intro movies at start-up, nor for the next part of a cutscene that
