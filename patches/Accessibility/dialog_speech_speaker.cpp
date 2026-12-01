@@ -227,7 +227,8 @@ bool ResolveDialogSpeaker(SpeakerInfo& out) {
 
 bool ConversationHasSpeaker() {
     SpeakerInfo info;
-    return ResolveDialogSpeaker(info);
+    return ResolveDialogSpeaker(info) &&
+           info.speaker != acc::engine::GetPlayerServerCreature();
 }
 
 // A bark names its owner itself (CSWGuiBarkBubble.object_id, a CLIENT id,

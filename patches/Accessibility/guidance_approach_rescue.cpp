@@ -799,11 +799,10 @@ void LearnTurnback() {
             static_cast<int>(acc::engine::GameObjectKind::Trigger)) {
             continue;
         }
-        // A way out of the area or a mine is no script's notice.
-        if (acc::engine::IsTransitionTrigger(obj) ||
-            acc::engine::ReadI32Or0(obj, kTriggerIsTrapOffset) != 0) {
-            continue;
-        }
+        // A mine is no script's notice. A way out can be: one that asks before
+        // it takes anyone along (the ramp of the shuttle in KOTOR 2's 232tel)
+        // speaks to every walk that crosses it.
+        if (acc::engine::ReadI32Or0(obj, kTriggerIsTrapOffset) != 0) continue;
         Vector poly[turnback::kMaxVerts];
         const int n = acc::engine::GetTriggerGeometry(obj, poly, turnback::kMaxVerts);
         if (acc::engine::DistToPolygonXY(poly, n, pc.x, pc.y) > kTurnbackNearM) continue;
