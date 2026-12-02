@@ -1,14 +1,14 @@
-# default_action_aim.h (28 lines)
+# default_action_aim.h (33 lines)
 
 Source: `patches/Accessibility/default_action_aim.h`
 
-Bare R with a target that is no enemy, while an enemy stands near.
+Bare R in the world: the attack key.
 
-R is the engine's "default action on the current target", and the player knows it as the attack key: the idle notice asks for it when the controlled character stands idle in a fight. The engine keeps its target when that target stops being an enemy. In KOTOR 2's Echani sparring a beaten sister turns neutral while the next one goes on striking, the default action on her becomes talk, and that talk forfeits the match (patch-20261201-174108, 17:51:45Z and 17:52:29Z). A blind player cannot see the target change sides.
+R is the engine's "default action on the current target", and the player knows it as the attack key: the idle notice asks for it when the controlled character stands idle in a fight. The engine moves and keeps its target by itself, and a blind player cannot see that. In KOTOR 2's Echani sparring a beaten sister turns neutral while the next one goes on striking, the default action on her becomes talk, and that talk forfeits the match. When the last enemy of a fight dies the engine's target moves to a party member; a talk with her, open at that moment, keeps a script from starting the conversation that follows the fight (KOTOR 2, Master Vrook in the Crystal Cave), and nothing starts it again.
 
-So when the engine's target is no living enemy and one stands within hostiles::kNearM, R goes to an enemy instead: the narrated target if that is one, else the nearest. With no enemy near, R stays the engine's.
+So R reaches the engine only when its target is a living enemy. Otherwise R goes to an enemy within hostiles::kNearM, the narrated target if that is one, else the nearest, and with none that near the press is dropped. Talking and opening are Enter's.
 
 ## Declarations (in source order)
 
-- L21 `bool OwnsPress()`: The R event in the engine's input route (input_pipeline).
-- L25 `bool AttackEnemyInstead()`: The R press in the key poll.
+- L25 `bool OwnsPress()`: The R event in the engine's input route (input_pipeline).
+- L30 `bool TakePress()`: The R press in the key poll.

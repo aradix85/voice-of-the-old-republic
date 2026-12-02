@@ -126,8 +126,8 @@ installer, as the pre-release `bridge-latest`.
   and routes no longer go "via" the door you came through.
 - A door near you that someone else opens says "Door 1 opens".
 - R while already attacking that enemy says "Already attacking X".
-- R attacks an enemy near you when your target is not an enemy, instead of
-  talking to that target.
+- R is the attack key: it attacks an enemy near you, does nothing when there
+  is none, and never starts a talk.
 - Standing idle in combat with an enemy near is announced once.
 - Enter on a container that did nothing tries the game's own click the next
   time.
@@ -541,15 +541,18 @@ installer, as the pre-release `bridge-latest`.
 - R on the enemy you are already attacking says "Already attacking Sith
   Soldier" instead of "Attack Sith Soldier": the attack carries on every round
   by itself, R only queues it again.
-- R is the game's default action on its target, and the game keeps that
-  target when it stops being an enemy. In KOTOR 2's Echani sparring a beaten
-  sister turns neutral while the next one goes on striking; R then started a
-  talk with the beaten one, and that talk forfeits the match ("You have
-  fallen" at 123 of 205 hit points). When the game's target is not a living
-  enemy and one is within 25 metres, R now attacks an enemy instead: the one
-  you last had read out if that is one, else the nearest. With no enemy that
-  near, R is the game's default action as before; Enter still talks to or
-  opens what you have selected.
+- R is the attack key and no longer talks or opens. The game's own R is its
+  default action on its target, and the game moves and keeps that target by
+  itself. In KOTOR 2's Echani sparring a beaten sister turns neutral while the
+  next one goes on striking; R then started a talk with the beaten one, and
+  that talk forfeits the match ("You have fallen" at 123 of 205 hit points).
+  When the last enemy of a fight dies the game's target moves to a party
+  member, unannounced; R then opened a talk with her, and in the Crystal Cave
+  on Dantooine that talk kept the game from starting Master Vrook's
+  conversation after the fight, which it never tries again. R now reaches the
+  game only when its target is a living enemy. Otherwise it attacks an enemy
+  within 25 metres, the one you last had read out if that is one, else the
+  nearest, and with no enemy that near it does nothing.
 - In combat, when your character has had nothing queued for 2.5 seconds while
   a living enemy is within 25 metres (not paused, no conversation), you hear
   once "You are not attacking. Choose an enemy with Q or E and press R."
