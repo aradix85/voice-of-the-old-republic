@@ -1,4 +1,4 @@
-# engine_reads_items.cpp (287 lines)
+# engine_reads_items.cpp (286 lines)
 
 Source: `patches/Accessibility/engine_reads_items.cpp`
 
@@ -25,4 +25,4 @@ Item and creature reads on top of the generic readers of engine_reads.cpp: clien
 - L219 `bool ReadItemRowName(void* rowControl, char* outBuf, size_t bufSize)`
 - L244 `bool IsInventoryItemRow(void* control)`
 - L249 `void* GetWorkbenchSlotInstalledItem(void* upgradePanel, void* slotControl)`
-- L260 `WorkbenchPickerInfo GetWorkbenchPickerInfo(void* upgradePanel)`
+- L259 `WorkbenchPickerInfo GetWorkbenchPickerInfo(void* upgradePanel)`

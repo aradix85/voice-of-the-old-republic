@@ -172,6 +172,7 @@ installer, as the pre-release `bridge-latest`.
 - Every row of the workbench's crystal list and of the equipment list can be
   reached with the arrow keys, and Enter takes the row you heard.
 - The workbench's item list says "upgraded" too.
+- KOTOR 2: a lightsaber's emitter and energy cell slots say what they hold.
 - The load screen says which save is the newest.
 - The party selection screen keeps the keyboard after a movie, and after
   loading a save made while it was open.
@@ -902,6 +903,10 @@ installer, as the pre-release `bridge-latest`.
 - The workbench's list of items says "upgraded" after an item that carries
   upgrades, as the inventory does. Its rows are a class of their own, whose
   item is looked up on the game's server side.
+- KOTOR 2: the emitter and energy cell slots of a lightsaber say "Emitter,
+  holds Expert Fencing Emitter" once the upgrade is in, and the list marks it
+  "installed". They said "empty" after "Upgrade installed": the slot reader
+  stopped at KOTOR 1's four saber slots, and KOTOR 2's saber has six.
 - In the load screen the save with the longest play time ends with
   "newest". The game lists the quicksave first whether or not the autosave
   is later, and shows nothing else that orders the saves in time.
