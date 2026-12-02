@@ -228,16 +228,16 @@ bool TryPuzzleBareR(const InputEvent& ev) {
     return true;
 }
 
-// Bare R whose target is no enemy while an enemy stands near goes to that
-// enemy (default_action_aim): the engine's default action on the same press,
-// a talk with someone who has yielded, is swallowed. Runs after the modifier
-// reservation, so a press that arrives here is a bare one.
+// Bare R is the attack key (default_action_aim): the engine's default action
+// on a target that is no living enemy, a talk with a party member or with
+// someone who has yielded, is swallowed. Runs after the modifier reservation,
+// so a press that arrives here is a bare one.
 bool TryDefaultActionAim(const InputEvent& ev) {
     if (ev.value == 0 || ev.code != kInputDefaultAction || !acc::default_aim::OwnsPress()) {
         return false;
     }
     acclog::Write("Diag.ClientHIE", "seq=%u DefaultAction(R) CONSUMED — its target is no "
-                  "enemy and one stands near (attack instead)", ev.seq);
+                  "living enemy (the poll attacks one near, or drops the press)", ev.seq);
     return true;
 }
 

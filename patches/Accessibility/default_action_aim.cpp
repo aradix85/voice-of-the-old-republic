@@ -1,10 +1,9 @@
-// Bare R with a target that is no enemy (default_action_aim.h).
+// Bare R in the world: the attack key (default_action_aim.h).
 
 #include "default_action_aim.h"
 
 #include "engine_area.h"      // ResolveServerObjectHandle, GetObjectHandle
-#include "engine_panels.h"    // HasActiveDialogPanel, IsForegroundUiBlocking
-#include "engine_picker.h"
+#include "engine_panels.h"    // MainInterfaceTarget, HasActiveDialogPanel
 #include "engine_player.h"
 #include "engine_reads.h"     // ClientToServerObjectId
 #include "floor_puzzle.h"
@@ -35,15 +34,16 @@ bool InWorldWithoutPanel() {
            !acc::engine::IsForegroundUiBlocking();
 }
 
-// The enemy R should go to, null when R is the engine's: its own target is a
-// living enemy already, or no enemy stands near.
-void* EnemyToAimAt() {
-    acc::picker::ActionSnapshot snap = {};
-    if (acc::picker::ReadCurrent(&snap) && snap.valid && !snap.stale) {
-        void* own = acc::engine::ResolveServerObjectHandle(
-            acc::engine::ClientToServerObjectId(snap.target_id));
-        if (acc::hostiles::IsLivingHostile(own)) return nullptr;
-    }
+// The target the engine's default action acts on is the main interface's, not
+// the action descriptor's: the descriptor can still name an earlier target.
+bool EngineTargetIsEnemy() {
+    return acc::hostiles::IsLivingHostile(acc::engine::ResolveServerObjectHandle(
+        acc::engine::ClientToServerObjectId(acc::engine::MainInterfaceTarget())));
+}
+
+// The enemy R goes to when the engine's target is none; null when no enemy
+// stands near.
+void* EnemyNear() {
     acc::narrated_target::Slot slot;
     if (acc::narrated_target::TryGet(slot) && !slot.isMapPin &&
         acc::hostiles::IsLivingHostile(slot.obj)) {
@@ -59,16 +59,22 @@ void* EnemyToAimAt() {
 bool OwnsPress() {
     if (!InWorldWithoutPanel()) return false;
     if (s_aimedAt != 0 && GetTickCount() - s_aimedAt < kSamePressMs) return true;
-    return EnemyToAimAt() != nullptr;
+    return !EngineTargetIsEnemy();
 }
 
-bool AttackEnemyInstead() {
+bool TakePress() {
     if (!acc::hotkeys::Pressed(acc::hotkeys::Action::DialogRepeatLine) ||
-        acc::hotkeys::CurrentModifiers() != 0 || !InWorldWithoutPanel()) {
+        acc::hotkeys::CurrentModifiers() != 0 || !InWorldWithoutPanel() ||
+        EngineTargetIsEnemy()) {
         return false;
     }
-    void* enemy = EnemyToAimAt();
-    if (!enemy) return false;
+    void* enemy = EnemyNear();
+    if (!enemy) {
+        acclog::Write("Interact", "R: no enemy near and the engine's target "
+                      "(0x%08x) is none; press dropped",
+                      acc::engine::MainInterfaceTarget());
+        return true;
+    }
     const uint32_t handle = acc::engine::GetObjectHandle(enemy);
     acclog::Write("Interact", "R: the engine's target is no enemy; attacking "
                   "handle=0x%08x instead", handle);

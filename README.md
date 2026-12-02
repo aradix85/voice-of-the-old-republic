@@ -71,7 +71,7 @@ The mod keeps the game's key map, with one change the installer makes on a fresh
 - A / D — Strafe left / right
 - Z / C — Rotate the camera left / right
 - Q / E — Previous / next target
-- R — Default action on the target (attack, talk, open)
+- R — Attack: the game's target if that is an enemy, else the enemy you last had read out, else the nearest one. Does nothing when no enemy is near; talking and opening are Enter's
 - 1 / 2 / 3 — The three actions on the target's action menu
 - 4 / 5 / 6 / 7 — Your Force power / medpac / item / mine slots
 - Tab — Change party leader

@@ -203,13 +203,13 @@ bool RouteToOverlay(const Edges& e) {
 // Bare R: the engine's "default action on current target" fires on its own;
 // this adds the spoken pre-roll from the live descriptor, read-only. Not
 // where another consumer owns R (dialog repeat, the floor puzzle's board
-// read), a UI panel is in front, or the press went to an enemy instead
-// (default_action_aim).
+// read), a UI panel is in front, or the press was the mod's: the engine's
+// target was no living enemy (default_action_aim).
 void AnnounceNativeDefaultAction() {
     if (!hk::Pressed(hk::Action::DialogRepeatLine) ||
         acc::engine::HasActiveDialogPanel() || acc::floor_puzzle::IsActive() ||
         acc::engine::IsForegroundUiBlocking() ||
-        acc::default_aim::AttackEnemyInstead()) {
+        acc::default_aim::TakePress()) {
         return;
     }
     acc::picker::ActionSnapshot snap = {};
