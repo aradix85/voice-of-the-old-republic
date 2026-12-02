@@ -250,8 +250,7 @@ void* GetWorkbenchSlotInstalledItem(void* upgradePanel, void* slotControl) {
     if (!upgradePanel || !slotControl) return nullptr;
     uint32_t customValue = 0;
     if (!TryReadU32(slotControl, kUpgradeSlotCustomValueOff, &customValue)) return nullptr;
-    // One installed-mod pointer per slot: a real slot button holds 0..3.
-    if (customValue > 3) return nullptr;
+    if (customValue >= kUpgradeSlotInstalledItemsCount) return nullptr;
     void* item = nullptr;
     TryReadPtr(upgradePanel, kUpgradeSlotInstalledItemsOff + customValue * 4, &item);
     return item;

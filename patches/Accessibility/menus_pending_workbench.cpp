@@ -34,7 +34,9 @@ void* ReadUpgradeSlotInstalled(void* panel) {
         if (!slotBtn) return kUpgradeSlotUnknown;
         int cv = *reinterpret_cast<int*>(
             reinterpret_cast<unsigned char*>(slotBtn) + kUpgradeSlotCustomValueOff);
-        if (cv < 0 || cv > 5) return kUpgradeSlotUnknown;
+        if (cv < 0 || static_cast<size_t>(cv) >= kUpgradeSlotInstalledItemsCount) {
+            return kUpgradeSlotUnknown;
+        }
         return *reinterpret_cast<void**>(
             base + kUpgradeSlotInstalledItemsOff + cv * 4);
     } __except (EXCEPTION_EXECUTE_HANDLER) {

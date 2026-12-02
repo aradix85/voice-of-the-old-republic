@@ -1133,6 +1133,11 @@ const size_t    kUpgradeSlotCustomValueOff = acc::off::Pick(0x58, 0x5c);   // sl
 // that wins gets a freshly constructed CSWSItem stored into it. Its category
 // byte (below) shifts by exactly the same 0xDE0, which is the cross-check.
 const size_t    kUpgradeSlotInstalledItemsOff = acc::off::Pick(0x2f74, 0x3d54);  // panel.field35
+// Entries in field35: one per button of the saber bank, the larger of the two
+// banks (see kUpgradePanelItemsListBoxOffset). KOTOR 2's fifth and sixth are the
+// saber's emitter and energy cell: patch-20261202-162929.log shows the emitter
+// slot's entry going from null to the installed item.
+const size_t    kUpgradeSlotInstalledItemsCount = acc::off::Pick(4, 6);
 
 // KOTOR 2 only. CSWGuiUpgrade holds a pointer to the currently-open slot button
 // at +0x3dbc; its OnUpgradeSelected @0x008cdb00 reads the slot index from
