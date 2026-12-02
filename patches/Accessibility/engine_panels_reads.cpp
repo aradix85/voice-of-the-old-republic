@@ -62,6 +62,10 @@ void* ResolveMainInterface() {
     return ReadPtrOrNull(guiInGame, kGuiInGameMainInterfaceOff);
 }
 
+uint32_t MainInterfaceTarget() {
+    return ReadU32Or0(ResolveMainInterface(), kMainInterfaceTargetHandleOff);
+}
+
 bool ReadDialogReplyText(int replyIndex, char* outBuf, size_t bufSize) {
     if (!outBuf || bufSize < 2) return false;
     outBuf[0] = '\0';

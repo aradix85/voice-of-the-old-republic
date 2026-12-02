@@ -26,6 +26,11 @@ inline constexpr size_t    kClientExoAppGuiInGameOff = acc::off::Same(0x40);
 // main_interface (+0x90).
 inline const size_t        kGuiInGameMainInterfaceOff = acc::off::Pick(0x90, 0x98);
 
+// main_interface.field1_0x64 — the engine target handle SetTarget stamps.
+// K2 0x68 — witnessed by the CSWGuiMainInterface::SetTarget twin 0x0074CFB0,
+// which stamps [this+0x68].
+inline const size_t        kMainInterfaceTargetHandleOff = acc::off::Pick(0x64, 0x68);
+
 // engine_panels_reads.cpp: the CGuiInGame*, or nullptr.
 void* ResolveGuiInGame();
 

@@ -187,6 +187,11 @@ void* ResolveGuiInGame();
 // its own copy of the offset constant.
 void* ResolveMainInterface();
 
+// The engine's target as the main interface holds it: a client handle, the
+// one the default action (R) and the target action keys act on. 0 without a
+// main interface.
+uint32_t MainInterfaceTarget();
+
 // Read the resolved text of the current dialog entry's reply at `replyIndex`
 // from CGuiInGame's render-independent reply-text array (see
 // kCGuiInGameReplyTextArrayOffset). `replyIndex` is the listbox

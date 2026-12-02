@@ -8,7 +8,7 @@
 #include "engine_game.h"
 #include "engine_offsets.h"
 #include "engine_offsets_select.h"
-#include "engine_panels.h"   // ResolveMainInterface
+#include "engine_panels.h"   // MainInterfaceTarget
 #include "engine_player.h"   // GetPlayerServerCreature, GetClientLeader
 #include "engine_reads.h"
 #include "log.h"
@@ -25,11 +25,6 @@ namespace {
 // the SAME [internal+0x1cc] & bit as K1's 0x005EE8F0.
 const uintptr_t kAddrCClientExoAppGetAutoPaused = acc::addr::Pick(0x005edef0, 0x00740960);
 const uintptr_t kAddrCClientExoAppGetPauseState = acc::addr::Pick(0x005ed640, 0x0073F680);
-
-// main_interface.field1_0x64 — the engine target handle SetTarget stamps.
-// K2 0x68 — witnessed by the CSWGuiMainInterface::SetTarget twin 0x0074CFB0,
-// which stamps [this+0x68].
-const size_t kMainInterfaceTargetHandleOff = acc::off::Pick(0x64, 0x68);
 
 typedef unsigned long (__thiscall* PFN_GetAutoPaused)(void* this_);
 typedef unsigned long (__thiscall* PFN_GetPauseState)(void* this_, uint8_t which);
@@ -81,10 +76,7 @@ State ReadState() {
     s.oq = acc::combat::queue::ReadOuterQueueSize(server);
     s.ap = CallGetAutoPaused(exoApp);
     s.ps = CallGetPauseState(exoApp);
-    if (exoApp) {
-        acc::engine::TryReadU32(acc::engine::ResolveMainInterface(),
-                                kMainInterfaceTargetHandleOff, &s.tgt);
-    }
+    s.tgt = acc::engine::MainInterfaceTarget();
     return s;
 }
 
