@@ -73,7 +73,7 @@ TEST_CASE("floor_graph: an open hall is one network of standable nodes") {
     w.floor = {Rect{0, 0, 20, 10}};
     WallOff(w, {Vector{0, 0, 0}, Vector{20, 0, 0}, Vector{20, 10, 0}, Vector{0, 10, 0}});
 
-    const FloorGraph g = BuildFloorGraph(Ask(w), FloorBounds{0, 0, 20, 10}, 400);
+    const FloorGraph g = BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 20, 10}, 400, {});
     CHECK(g.cellM == doctest::Approx(3.0f));
     CHECK(g.nodes.size() == 7 * 4);   // a node in every cell of three metres
     CheckWalkable(w, g);
@@ -88,7 +88,7 @@ TEST_CASE("floor_graph: a corridor of two metres with a corner is walked end to 
     WallOff(w, {Vector{0, 0.3f, 0}, Vector{29.7f, 0.3f, 0}, Vector{29.7f, 20, 0},
                 Vector{27.7f, 20, 0}, Vector{27.7f, 2.3f, 0}, Vector{0, 2.3f, 0}});
 
-    const FloorGraph g = BuildFloorGraph(Ask(w), FloorBounds{0, 0.3f, 29.7f, 20}, 400);
+    const FloorGraph g = BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0.3f, 29.7f, 20}, 400, {});
     CheckWalkable(w, g);
     const int west = NodeNearest(g, 1, 1.3f), north = NodeNearest(g, 28.7f, 19);
     REQUIRE(west >= 0);
@@ -103,7 +103,7 @@ TEST_CASE("floor_graph: no edge crosses a wall, so two closed rooms stay apart")
     WallOff(w, {Vector{0, 0, 0}, Vector{20, 0, 0}, Vector{20, 10, 0}, Vector{0, 10, 0}});
     w.walls.push_back(Wall{Vector{10, 0, 0}, Vector{10, 10, 0}});
 
-    const FloorGraph g = BuildFloorGraph(Ask(w), FloorBounds{0, 0, 20, 10}, 400);
+    const FloorGraph g = BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 20, 10}, 400, {});
     CheckWalkable(w, g);
     const std::vector<char> west = ReachedFrom(g, NodeNearest(g, 2, 5));
     for (size_t i = 0; i < g.nodes.size(); ++i) CHECK((west[i] != 0) == (g.nodes[i].x < 10));
@@ -114,7 +114,7 @@ TEST_CASE("floor_graph: a wide floor is laid with wider cells to stay within the
     w.floor = {Rect{0, 0, 100, 100}};
     WallOff(w, {Vector{0, 0, 0}, Vector{100, 0, 0}, Vector{100, 100, 0}, Vector{0, 100, 0}});
 
-    const FloorGraph g = BuildFloorGraph(Ask(w), FloorBounds{0, 0, 100, 100}, 50);
+    const FloorGraph g = BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 100, 100}, 50, {});
     CHECK(g.nodes.size() <= 50);
     CHECK(g.nodes.size() >= 25);
     CHECK(g.cellM > 3.0f);
@@ -122,10 +122,77 @@ TEST_CASE("floor_graph: a wide floor is laid with wider cells to stay within the
     CHECK(AllReached(g));
 }
 
+namespace {
+
+// Two rooms of ten metres side by side behind one outline, a wall between
+// them at x 10 with a doorway of two metres at y 4 to 6. `eastFloor` false
+// leaves the east room out: the door then leads off the floor.
+World TwoRooms(bool eastFloor = true) {
+    World w;
+    w.floor = {Rect{0, 0, eastFloor ? 20.0f : 10.0f, 10}};
+    WallOff(w, {Vector{0, 0, 0}, Vector{20, 0, 0}, Vector{20, 10, 0}, Vector{0, 10, 0}});
+    w.walls.push_back(Wall{Vector{10, 0, 0}, Vector{10, 4, 0}});
+    w.walls.push_back(Wall{Vector{10, 6, 0}, Vector{10, 10, 0}});
+    return w;
+}
+
+const acc::guidance::Doorway kDoor{Vector{10, 5, 0}, 1.0f, 0.0f, 1.1f};
+
+// The same floor with the doorway closed by an outline round the door and
+// the outline's diameters.
+World Shut(World w) {
+    static const float kRound[8][2] = {{1.0f, 0.0f},  {0.707f, 0.707f},  {0.0f, 1.0f},
+                                       {-0.707f, 0.707f}, {-1.0f, 0.0f}, {-0.707f, -0.707f},
+                                       {0.0f, -1.0f}, {0.707f, -0.707f}};
+    std::vector<Vector> outline;
+    for (const auto& d : kRound) {
+        outline.push_back(Vector{kDoor.at.x + d[0] * kDoor.closedM,
+                                 kDoor.at.y + d[1] * kDoor.closedM, 0});
+    }
+    WallOff(w, outline);
+    for (int k = 0; k < 4; ++k) w.walls.push_back(Wall{outline[k], outline[k + 4]});
+    return w;
+}
+
+}  // namespace
+
+TEST_CASE("floor_graph: a door is crossed by one edge through its middle") {
+    World open = TwoRooms();
+    World shut = Shut(open);
+
+    const FloorGraph g =
+        BuildFloorGraph(Ask(shut), Ask(open), FloorBounds{0, 0, 20, 10}, 400, {kDoor});
+    int crossings = 0;
+    for (const auto& e : g.edges) {
+        const Vector& a = g.nodes[e.first];
+        const Vector& b = g.nodes[e.second];
+        if ((a.x < 10) == (b.x < 10)) continue;
+        ++crossings;
+        CHECK(a.y == doctest::Approx(5.0f));
+        CHECK(b.y == doctest::Approx(5.0f));
+        CHECK(std::fabs(a.x - 10) == doctest::Approx(1.85f));
+        CHECK(std::fabs(b.x - 10) == doctest::Approx(1.85f));
+    }
+    CHECK(crossings == 1);
+    CHECK(AllReached(g));
+}
+
+TEST_CASE("floor_graph: a door with floor on one side only gets no crossing") {
+    World open = TwoRooms(/*eastFloor=*/false);
+    World shut = Shut(open);
+
+    const FloorGraph without =
+        BuildFloorGraph(Ask(shut), Ask(open), FloorBounds{0, 0, 20, 10}, 400, {});
+    const FloorGraph with =
+        BuildFloorGraph(Ask(shut), Ask(open), FloorBounds{0, 0, 20, 10}, 400, {kDoor});
+    CHECK(with.nodes.size() == without.nodes.size());
+    CHECK(with.edges.size() == without.edges.size());
+}
+
 TEST_CASE("floor_graph: no floor, or no box to lay the grid over, gives no graph") {
     World w;
-    CHECK(BuildFloorGraph(Ask(w), FloorBounds{0, 0, 20, 10}, 400).nodes.empty());
+    CHECK(BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 20, 10}, 400, {}).nodes.empty());
     w.floor = {Rect{0, 0, 20, 10}};
-    CHECK(BuildFloorGraph(Ask(w), FloorBounds{0, 0, 0, 10}, 400).nodes.empty());
-    CHECK(BuildFloorGraph(Ask(w), FloorBounds{0, 0, 20, 10}, 0).nodes.empty());
+    CHECK(BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 0, 10}, 400, {}).nodes.empty());
+    CHECK(BuildFloorGraph(Ask(w), Ask(w), FloorBounds{0, 0, 20, 10}, 0, {}).nodes.empty());
 }

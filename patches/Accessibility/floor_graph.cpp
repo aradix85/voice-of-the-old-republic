@@ -115,18 +115,61 @@ FloorGraph BuildOnGrid(const FloorQuery& q, const Grid& g) {
     return graph;
 }
 
+// How far past its closed doorway a door's two nodes stand: the shoulder
+// width a spot needs off the outline, and a little.
+constexpr float kDoorStandM = 0.75f;
+// A door's node is joined to a grid node this many cells off at most.
+constexpr float kDoorLinkCells = 2.5f;
+
+void AddDoorCrossings(const FloorQuery& shut, const FloorQuery& open,
+                      const std::vector<Doorway>& doors, FloorGraph& g) {
+    const int gridNodes = static_cast<int>(g.nodes.size());
+    for (const Doorway& d : doors) {
+        const float  off = d.closedM + kDoorStandM;
+        const Vector sides[2] = {
+            Vector{d.at.x + d.throughX * off, d.at.y + d.throughY * off, 0.0f},
+            Vector{d.at.x - d.throughX * off, d.at.y - d.throughY * off, 0.0f}};
+        if (!Standable(shut, sides[0]) || !Standable(shut, sides[1]) ||
+            !open.clear(sides[0], sides[1], open.ctx)) {
+            continue;
+        }
+        const int first = static_cast<int>(g.nodes.size());
+        g.nodes.push_back(sides[0]);
+        g.nodes.push_back(sides[1]);
+        g.edges.emplace_back(first, first + 1);
+        for (int side = first; side <= first + 1; ++side) {
+            int   nearest = -1;
+            float reach   = kDoorLinkCells * g.cellM;
+            for (int i = 0; i < gridNodes; ++i) {
+                const float away = std::hypot(g.nodes[i].x - g.nodes[side].x,
+                                              g.nodes[i].y - g.nodes[side].y);
+                if (away < reach && WideClear(shut, g.nodes[side], g.nodes[i])) {
+                    nearest = i;
+                    reach   = away;
+                }
+            }
+            if (nearest >= 0) g.edges.emplace_back(nearest, side);
+        }
+    }
+}
+
 }  // namespace
 
-FloorGraph BuildFloorGraph(const FloorQuery& q, const FloorBounds& bounds, int maxNodes) {
+FloorGraph BuildFloorGraph(const FloorQuery& shut, const FloorQuery& open,
+                           const FloorBounds& bounds, int maxNodes,
+                           const std::vector<Doorway>& doors) {
     if (maxNodes <= 0 || !(bounds.maxX > bounds.minX) || !(bounds.maxY > bounds.minY)) return {};
 
     float cellM = kCellM;
     const float box = (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY);
     cellM = (std::max)(cellM, std::sqrt(box / static_cast<float>(kMaxCells)));
     for (;;) {
-        FloorGraph graph = BuildOnGrid(q, LayGrid(bounds, cellM));
+        FloorGraph graph = BuildOnGrid(shut, LayGrid(bounds, cellM));
         const int n = static_cast<int>(graph.nodes.size());
-        if (n <= maxNodes) return graph;
+        if (n <= maxNodes) {
+            AddDoorCrossings(shut, open, doors, graph);
+            return graph;
+        }
         // Wider cells by the share the nodes are over, and a little more: a
         // wider grid loses fewer nodes than its cells along a wall.
         cellM *= (std::max)(1.2f, 1.1f * std::sqrt(static_cast<float>(n) / static_cast<float>(maxNodes)));

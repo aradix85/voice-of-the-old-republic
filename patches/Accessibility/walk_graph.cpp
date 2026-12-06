@@ -3,6 +3,7 @@
 #include "walk_graph.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -68,6 +69,39 @@ FloorGraphCache g_floor_graph;
 // behind doors, and eight links a node keep the connections within theirs.
 constexpr int kFloorGraphMaxNodes = acc::engine::navgraph::kMaxNodes / 2;
 
+// The outline round a door that is set dressing and stands in no doorway the
+// walls show. With the shoulder width a link keeps, a metre fills a doorway
+// of three.
+constexpr float kCosmeticClosedM = 1.0f;
+// A wall further from a door than this is no jamb of its doorway, and one
+// nearer than the second is the line the door itself stands on.
+constexpr float kMaxJambM = 4.0f;
+constexpr float kMinJambM = 0.2f;
+
+// The doorway a door stands in, read off the walls: the nearest wall is a
+// jamb, the way through runs square to the line to it, and an outline that
+// reaches the jambs closes it (the flat sides of an octagon lie at 0.92 of
+// its radius). False for a door the walls show no doorway for.
+bool DoorwayOf(const WallSet& set, const Vector& door, Doorway& out) {
+    float best = kMaxJambM, bx = 0.0f, by = 0.0f;
+    for (int i = 0; i < set.count; ++i) {
+        const Vector& a = set.walls[i].a;
+        const Vector& b = set.walls[i].b;
+        const float ex = b.x - a.x, ey = b.y - a.y;
+        const float len2 = ex * ex + ey * ey;
+        float t = len2 > 1e-8f ? ((door.x - a.x) * ex + (door.y - a.y) * ey) / len2 : 0.0f;
+        t = (std::max)(0.0f, (std::min)(1.0f, t));
+        const float dx = a.x + ex * t - door.x, dy = a.y + ey * t - door.y;
+        const float away = std::sqrt(dx * dx + dy * dy);
+        if (away < best) { best = away; bx = dx; by = dy; }
+    }
+    if (best >= kMaxJambM || best < kMinJambM) return false;
+    out.throughX = -by / best;
+    out.throughY = bx / best;
+    out.closedM  = best * 1.1f;
+    return true;
+}
+
 const NavGraphSnapshot& FloorGraphOf(void* area, WallSet& set) {
     const int rebuilds = acc::spatial::wall_surfaces::Rebuilds();
     if (g_floor_graph.area == area && g_floor_graph.rebuilds == rebuilds) {
@@ -88,26 +122,36 @@ const NavGraphSnapshot& FloorGraphOf(void* area, WallSet& set) {
             box.maxY = (std::max)(box.maxY, p->y);
         }
     }
-    // A door that is set dressing closes its doorway for good, but the
-    // walkmesh runs on beneath it and the walls have a gap there: 350NAR
-    // shuts every side room of the landing pad that way. An outline of a
-    // metre round the door closes the gap for the graph; with the shoulder
-    // width a link keeps, that fills a doorway of three metres.
+    // The walkmesh runs on beneath a door and the walls have a gap there, so
+    // every doorway is closed for the grid with an outline round its door. A
+    // door that is set dressing stays closed: 350NAR shuts every side room of
+    // the landing pad that way. A real one gets its crossing back as one edge
+    // through its middle (floor_graph.h).
     std::vector<acc::engine::WallEdge> closed(set.walls, set.walls + set.count);
+    std::vector<Doorway> doors;
     acc::engine::ForEachDoor(area, [&](void* door, const Vector& at) {
-        if (!acc::engine::IsDoorCosmetic(door)) return;
+        const bool cosmetic = acc::engine::IsDoorCosmetic(door);
+        Doorway way{at, 0.0f, 0.0f, kCosmeticClosedM};
+        const bool inDoorway = DoorwayOf(set, at, way);
+        if (!inDoorway && !cosmetic) return;
         static const float kRound[8][2] = {{1.0f, 0.0f},  {0.707f, 0.707f},  {0.0f, 1.0f},
                                            {-0.707f, 0.707f}, {-1.0f, 0.0f}, {-0.707f, -0.707f},
                                            {0.0f, -1.0f}, {0.707f, -0.707f}};
-        for (int k = 0; k < 8; ++k) {
-            const float* a = kRound[k];
-            const float* b = kRound[(k + 1) % 8];
-            closed.push_back(acc::engine::WallEdge{Vector{at.x + a[0], at.y + a[1], 0.0f},
-                                                   Vector{at.x + b[0], at.y + b[1], 0.0f}, -1, 0});
+        // The outline, and its four diameters: without them a spot in the
+        // middle of the doorway has room to stand and becomes a node no
+        // link reaches.
+        for (int k = 0; k < 12; ++k) {
+            const float* a = kRound[k < 8 ? k : k - 8];
+            const float* b = kRound[k < 8 ? (k + 1) % 8 : k - 4];
+            closed.push_back(acc::engine::WallEdge{
+                Vector{at.x + a[0] * way.closedM, at.y + a[1] * way.closedM, 0.0f},
+                Vector{at.x + b[0] * way.closedM, at.y + b[1] * way.closedM, 0.0f}, -1, 0});
         }
+        if (!cosmetic) doors.push_back(way);
     });
     WallSet shut{closed.data(), static_cast<int>(closed.size())};
-    const FloorGraph floor = BuildFloorGraph(FloorQueryOver(shut), box, kFloorGraphMaxNodes);
+    const FloorGraph floor = BuildFloorGraph(FloorQueryOver(shut), FloorQueryOver(set), box,
+                                             kFloorGraphMaxNodes, doors);
 
     std::vector<std::vector<uint32_t>> linked(floor.nodes.size());
     for (const auto& e : floor.edges) {
@@ -127,11 +171,11 @@ const NavGraphSnapshot& FloorGraphOf(void* area, WallSet& set) {
     const acc::engine::navgraph::IslandBridgeStats joined =
         acc::engine::navgraph::BridgeIslands(g, shut.walls, shut.count);
     acclog::Write("WalkGraph", "no path points in this area: a graph laid over the floor, "
-        "%d node(s) and %d link(s) on cells of %.1fm; islands %d -> %d (%d link(s) added, "
-        "%d blocked by a wall) areaPtr=%p",
+        "%d node(s) and %d link(s) on cells of %.1fm, %d door(s) to cross; islands %d -> %d "
+        "(%d link(s) added, %d blocked by a wall) areaPtr=%p",
         static_cast<int>(floor.nodes.size()), static_cast<int>(floor.edges.size()),
-        floor.cellM, joined.islandsBefore, joined.islandsAfter, joined.bridges,
-        joined.wallRejects, area);
+        floor.cellM, static_cast<int>(doors.size()), joined.islandsBefore,
+        joined.islandsAfter, joined.bridges, joined.wallRejects, area);
     return g;
 }
 
