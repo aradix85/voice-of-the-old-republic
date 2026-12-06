@@ -268,6 +268,9 @@ installer, as the pre-release `bridge-latest`.
 - A room behind a door that the game's path file leaves out is a room: an
   exit of the room in front of it, a place to explore, and Enter on something
   in it opens the door on the way.
+- KOTOR 2: an area the game ships without path points, such as the landing
+  pad the companions cross on Nar Shaddaa, has rooms and exits, and a walk of
+  any length gets there.
 - A walk in steps no longer keeps trying in front of a closed door.
 - KOTOR 2: a walk in steps no longer ends with "way blocked" in a doorway,
   such as the way into the Ebon Hawk's cargo hold.
@@ -1360,6 +1363,20 @@ witnesses are at the declarations.
   Low Security Door Northeast, Storage Compartment", and one Enter on the
   droid from the cockpit walks there, opens the door and starts the
   conversation, in seventeen seconds.
+- KOTOR 2: an area without a single path point can be walked. Five walkable
+  areas ship with an empty path file: the copy of the Refugee Landing Pad
+  that the companions cross on Nar Shaddaa (350NAR), 352NAR, 853NIH, 907MAL
+  and 908MAL. The game plans a long walk over the path points and started
+  none there, and the mod had no rooms, no exits and no route of its own:
+  Enter on anything more than a few metres off ended with "Movement
+  cancelled, way blocked", naming whichever companion stood nearest. The mod
+  now lays a graph of its own over the walkable floor of such an area, a
+  point in every cell of a few metres with room to stand, joined where a
+  creature walks straight from one to the next, and builds its rooms, exits
+  and routes on that. A door that is set dressing counts as a wall in it, so
+  a side room shut that way reads as out of reach. On the landing pad the
+  graph has 211 points, and one Enter walked 110 metres across the area in
+  steps.
 - What lies behind a door is a place of its own whatever its shape. A room
   with one path point whose floor runs on past that point was kept for
   "where am I" only and left out of the places to walk to and explore.

@@ -1,4 +1,4 @@
-# engine_navgraph.h (148 lines)
+# engine_navgraph.h (153 lines)
 
 Source: `patches/Accessibility/engine_navgraph.h`
 
@@ -14,11 +14,12 @@ PathPoint (16 bytes): x, y, connection count (+0x08), first connection (+0x0c). 
 - L29 `struct PathPointSnapshot`
 - L36 `struct NavGraphSnapshot`: Neighbour run for node N: conns[csrOffset ..
 - L48 `bool SnapshotNavGraph(void* area, NavGraphSnapshot& out)`: True on non-empty snapshot.
-- L52 `void NeighbourRange(const NavGraphSnapshot& g, int node, int& outLo, int& outHi)`: Bounds-checked against malformed CSR offsets — returns empty range rather than indexing out of bounds.
-- L96 `struct IslandBridge`
-- L102 `struct IslandBridgeStats`
-- L116 `IslandBridgeStats BridgeIslands(NavGraphSnapshot& g, const WallEdge* walls, int wallCount, std::vector<IslandBridge>* outBridges = nullptr)`: Mutates `g` in place: the connection array keeps its authored prefix verbatim and each bridged point's run is re-appended at the end with the new link added (only those points' first/count change).
-- L136 `enum class BridgeWrite`: Bridge the ENGINE's own path graph for `area`, so the engine planner (walk-to, use/talk approach, map-pin walks, companions following) and every mod consumer that snapshots it all route over one linked network.
-- L144 `BridgeWrite EnsureAreaIslandsBridged(void* area, const WallEdge* walls, int wallCount)`
+- L53 `bool AreaLacksPathPoints(void* area)`: The area's path file holds no points, or points without a single link: the counts read as zero.
+- L57 `void NeighbourRange(const NavGraphSnapshot& g, int node, int& outLo, int& outHi)`: Bounds-checked against malformed CSR offsets — returns empty range rather than indexing out of bounds.
+- L101 `struct IslandBridge`
+- L107 `struct IslandBridgeStats`
+- L121 `IslandBridgeStats BridgeIslands(NavGraphSnapshot& g, const WallEdge* walls, int wallCount, std::vector<IslandBridge>* outBridges = nullptr)`: Mutates `g` in place: the connection array keeps its authored prefix verbatim and each bridged point's run is re-appended at the end with the new link added (only those points' first/count change).
+- L141 `enum class BridgeWrite`: Bridge the ENGINE's own path graph for `area`, so the engine planner (walk-to, use/talk approach, map-pin walks, companions following) and every mod consumer that snapshots it all route over one linked network.
+- L149 `BridgeWrite EnsureAreaIslandsBridged(void* area, const WallEdge* walls, int wallCount)`
 
 Also 4 constants or variables at namespace scope.
