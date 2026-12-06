@@ -173,6 +173,7 @@ installer, as the pre-release `bridge-latest`.
   reached with the arrow keys, and Enter takes the row you heard.
 - The workbench's item list says "upgraded" too.
 - KOTOR 2: a lightsaber's emitter and energy cell slots say what they hold.
+- KOTOR 2: an item with upgrades says "upgraded" as well.
 - The load screen says which save is the newest.
 - The party selection screen keeps the keyboard after a movie, and after
   loading a save made while it was open.
@@ -892,7 +893,7 @@ installer, as the pre-release `bridge-latest`.
   inventory, a container, a store and the equipment list: "Double-Bladed
   Lightsaber, upgraded, 9 of 11". Two Double-Bladed Lightsabers, one with
   crystals and one without, read exactly alike, and the empty one was worn
-  for days. KOTOR 1 only.
+  for days.
 - In the equipment list, moving to an item says the stats it changes:
   "Attack left +23, right +25", "Damage left 9-32, right 9-32", or Defense
   for armour. The game already wears the item you stand on, so the numbers
@@ -913,6 +914,10 @@ installer, as the pre-release `bridge-latest`.
   holds Expert Fencing Emitter" once the upgrade is in, and the list marks it
   "installed". They said "empty" after "Upgrade installed": the slot reader
   stopped at KOTOR 1's four saber slots, and KOTOR 2's saber has six.
+- KOTOR 2: an item with upgrades ends its name with "upgraded" in the same
+  lists as in KOTOR 1. KOTOR 2 keeps what an item carries as a table row per
+  upgrade slot, not in KOTOR 1's bits, so the word never came and three
+  Double-Bladed Lightsabers read alike in the equipment list.
 - In the load screen the save with the longest play time ends with
   "newest". The game lists the quicksave first whether or not the autosave
   is later, and shows nothing else that orders the saves in time.

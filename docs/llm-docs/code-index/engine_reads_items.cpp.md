@@ -1,4 +1,4 @@
-# engine_reads_items.cpp (286 lines)
+# engine_reads_items.cpp (296 lines)
 
 Source: `patches/Accessibility/engine_reads_items.cpp`
 
@@ -18,11 +18,11 @@ Item and creature reads on top of the generic readers of engine_reads.cpp: clien
 - L134 `int ReadItemRowStackCount(void* rowControl)`
 - L138 `int ReadItemCharges(void* item)`
 - L143 `int ReadItemRowCharges(void* rowControl)`
-- L150 `bool ItemHasUpgrades(void* item)`
-- L158 `bool ItemRowHasUpgrades(void* rowControl)`
-- L162 `bool UpgradeItemRowHasUpgrades(void* rowControl)`
-- L173 `bool ReadLocStringOtherLanguage(void* base, size_t locStringOffset, char* outBuf, size_t bufSize)`
-- L219 `bool ReadItemRowName(void* rowControl, char* outBuf, size_t bufSize)`
-- L244 `bool IsInventoryItemRow(void* control)`
-- L249 `void* GetWorkbenchSlotInstalledItem(void* upgradePanel, void* slotControl)`
-- L259 `WorkbenchPickerInfo GetWorkbenchPickerInfo(void* upgradePanel)`
+- L151 `bool ItemHasUpgrades(void* item)`: KOTOR 1 keeps an item's upgrades as bits, KOTOR 2 as a table row per slot.
+- L168 `bool ItemRowHasUpgrades(void* rowControl)`
+- L172 `bool UpgradeItemRowHasUpgrades(void* rowControl)`
+- L183 `bool ReadLocStringOtherLanguage(void* base, size_t locStringOffset, char* outBuf, size_t bufSize)`
+- L229 `bool ReadItemRowName(void* rowControl, char* outBuf, size_t bufSize)`
+- L254 `bool IsInventoryItemRow(void* control)`
+- L259 `void* GetWorkbenchSlotInstalledItem(void* upgradePanel, void* slotControl)`
+- L269 `WorkbenchPickerInfo GetWorkbenchPickerInfo(void* upgradePanel)`
