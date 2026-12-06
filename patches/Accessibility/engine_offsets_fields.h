@@ -2072,8 +2072,18 @@ const size_t    kSwsItemMaxChargesOffset               = acc::off::Pick(0x25c, 0
 
 // CSWSItem upgrade bits (ulong), one per upgrade.2da row: CSWSItem::HasUpgrade
 // 0x004EADA0 is `test [item+0x294], 1 << row`. The colour crystal of a
-// lightsaber is not among them. KOTOR 2: not witnessed.
-const size_t    kSwsItemUpgradesOffset                 = acc::off::Kotor1Only(0x294);
+// lightsaber is not among them. KOTOR 2 +0x2d4: its saver 0x00602DD0 writes
+// "Upgrades" from there, K1's field +0x40 like the charges above, but the
+// game leaves it 0 and keeps what an item carries in the slots below.
+const size_t    kSwsItemUpgradesOffset                 = acc::off::Pick(0x294, 0x2d4);
+
+// KOTOR 2 only: six ints, one per upgrade slot of the item, each the
+// upgrade.2da row of what sits in it. The saver 0x00602DD0 writes them as
+// "UpgradeSlot0" to "UpgradeSlot5" from [item+0x2f4 + 4*n] and skips a 0
+// (row 0 of the table is a disabled entry); an empty slot holds -1, as every
+// plain item of a savegame shows.
+const size_t    kSwsItemUpgradeSlotsOffset             = acc::off::Kotor2Only(0x2f4);
+const size_t    kSwsItemUpgradeSlotCount               = 6;
 
 // CSWSItem.description_indentified is a CExoLocString. GetPropertyDescription
 // appends its text via CExoLocString::GetString, which returns the INLINE

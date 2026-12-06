@@ -147,10 +147,20 @@ int ReadItemRowCharges(void* rowControl) {
 
 namespace {
 
+// KOTOR 1 keeps an item's upgrades as bits, KOTOR 2 as a table row per slot.
 bool ItemHasUpgrades(void* item) {
-    uint32_t upgrades = 0;
-    return item && acc::off::Ok(kSwsItemUpgradesOffset) &&
-           TryReadU32(item, kSwsItemUpgradesOffset, &upgrades) && upgrades != 0;
+    if (!item) return false;
+    uint32_t bits = 0;
+    if (TryReadU32(item, kSwsItemUpgradesOffset, &bits) && bits != 0) return true;
+    if (!acc::off::Ok(kSwsItemUpgradeSlotsOffset)) return false;
+    for (size_t slot = 0; slot < kSwsItemUpgradeSlotCount; ++slot) {
+        uint32_t row = 0;
+        if (TryReadU32(item, kSwsItemUpgradeSlotsOffset + slot * 4, &row) &&
+            static_cast<int32_t>(row) > 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 }  // namespace

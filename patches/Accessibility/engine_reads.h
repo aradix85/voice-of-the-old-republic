@@ -336,8 +336,9 @@ int ReadItemCharges(void* item);
 int ReadItemRowCharges(void* rowControl);
 
 // True when the item of an inventory, container, equip-picker or store row
-// carries at least one workbench upgrade (CSWSItem upgrade bits). False for
-// any other control, an unresolved item and on KOTOR 2.
+// carries at least one workbench upgrade (CSWSItem upgrade bits, and on
+// KOTOR 2 its upgrade slots). False for any other control and an unresolved
+// item.
 bool ItemRowHasUpgrades(void* rowControl);
 
 // The same for a row of the workbench's item list (CSWUpgradeItemEntry), a
