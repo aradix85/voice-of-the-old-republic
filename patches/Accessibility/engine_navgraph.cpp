@@ -143,6 +143,13 @@ bool SnapshotNavGraph(void* area, NavGraphSnapshot& out) {
     return true;
 }
 
+bool AreaLacksPathPoints(void* area) {
+    uint32_t points = 0, conns = 0;
+    return area && TryReadU32(area, kAreaPathPointsCountOffset, &points) &&
+           TryReadU32(area, kAreaPathConnectionsCountOffset, &conns) &&
+           (points == 0 || conns == 0);
+}
+
 void NeighbourRange(const NavGraphSnapshot& g, int node,
                     int& outLo, int& outHi) {
     const int nodeCount  = static_cast<int>(g.nodes.size());

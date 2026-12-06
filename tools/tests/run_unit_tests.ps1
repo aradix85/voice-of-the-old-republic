@@ -28,6 +28,7 @@ $underTest = @(
     'engine_compass.cpp',
     'engine_keymap_codes.cpp',
     'floor_puzzle_plates.cpp',
+    'floor_graph.cpp',
     'floor_route.cpp',
     'furniture_footprints.cpp',
     'log.cpp',

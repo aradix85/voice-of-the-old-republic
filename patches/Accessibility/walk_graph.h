@@ -1,5 +1,6 @@
-// The nav graph as the mod walks it: the engine's path points, and a node of
-// the mod's own behind every door the path file stops at (door_nodes.h). The
+// The nav graph as the mod walks it: the engine's path points, or a graph of
+// the mod's own where the area has none (floor_graph.h), and a node of the
+// mod's own behind every door the path file stops at (door_nodes.h). The
 // rooms, the regions and the routes are all built from this one snapshot, so
 // a room the path file leaves out is a room to each of them.
 
@@ -27,7 +28,9 @@ FloorQuery FloorQueryOver(WallSet& set);
 
 // SnapshotNavGraph, with the nodes behind doors added once the wall cache
 // holds this area. The engine's own graph is left as it is: these nodes are
-// the mod's, and the engine's points keep their indices.
+// the mod's, and the engine's points keep their indices. For an area whose
+// path file holds no points, a graph laid over the floor instead
+// (floor_graph.h); that one needs the wall cache, and is false without it.
 bool SnapshotWalkGraph(void* area, acc::engine::navgraph::NavGraphSnapshot& out);
 
 }  // namespace acc::guidance

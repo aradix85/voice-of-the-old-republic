@@ -47,6 +47,11 @@ constexpr int kMaxEdges = kMaxNodes * 8;
 // fail. Output cleared on every failure path.
 bool SnapshotNavGraph(void* area, NavGraphSnapshot& out);
 
+// The area's path file holds no points, or points without a single link: the
+// counts read as zero. False for a graph that is there and for an area that
+// cannot be read. KOTOR 2 ships five such walkable areas (floor_graph.h).
+bool AreaLacksPathPoints(void* area);
+
 // Bounds-checked against malformed CSR offsets — returns empty range
 // rather than indexing out of bounds.
 void NeighbourRange(const NavGraphSnapshot& g, int node,

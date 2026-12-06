@@ -19,6 +19,8 @@ int                   g_floor_tri_count = 0;
 // The area the caches were built for; null until the player is in one.
 void* g_cached_area = nullptr;
 
+int g_rebuilds = 0;
+
 }  // namespace
 
 void Tick() {
@@ -44,12 +46,17 @@ void* CachedArea() {
     return g_cached_area;
 }
 
+int Rebuilds() {
+    return g_rebuilds;
+}
+
 void Clear() {
     g_wall_count      = 0;
     g_floor_tri_count = 0;
 }
 
 void RebuildForArea(void* area) {
+    ++g_rebuilds;
     if (!area) {
         Clear();
         return;

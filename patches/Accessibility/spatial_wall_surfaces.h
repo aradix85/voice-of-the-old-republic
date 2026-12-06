@@ -27,6 +27,11 @@ bool GetCachedWalls(const acc::engine::WallEdge*& outBuf, int& outCount);
 // that must not take the previous area's walls for the new one's checks this.
 void* CachedArea();
 
+// How many times the caches have been rebuilt. What a caller worked out over
+// them is stale once this has moved on, also when the next area was given the
+// address of the last.
+int Rebuilds();
+
 // Rebuilds both caches for this area; a null area clears them.
 void RebuildForArea(void* area);
 
