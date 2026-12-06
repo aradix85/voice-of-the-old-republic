@@ -1,4 +1,4 @@
-# floor_graph.cpp (137 lines)
+# floor_graph.cpp (180 lines)
 
 Source: `patches/Accessibility/floor_graph.cpp`
 
@@ -12,4 +12,5 @@ A nav graph over the walkmesh floor — see floor_graph.h.
 - L48 `bool AnyFloorInCell(const FloorQuery& q, const Grid& g, int col, int row)`
 - L62 `bool SpotInCell(const FloorQuery& q, const Grid& g, int col, int row, Vector& out)`: The standable spot of the cell nearest its middle.
 - L86 `FloorGraph BuildOnGrid(const FloorQuery& q, const Grid& g)`
-- L120 `FloorGraph BuildFloorGraph(const FloorQuery& q, const FloorBounds& bounds, int maxNodes)`
+- L124 `void AddDoorCrossings(const FloorQuery& shut, const FloorQuery& open, const std::vector<Doorway>& doors, FloorGraph& g)`
+- L158 `FloorGraph BuildFloorGraph(const FloorQuery& shut, const FloorQuery& open, const FloorBounds& bounds, int maxNodes, const std::vector<Doorway>& doors)`

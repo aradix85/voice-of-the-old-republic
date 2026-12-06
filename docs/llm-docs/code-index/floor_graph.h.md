@@ -1,4 +1,4 @@
-# floor_graph.h (45 lines)
+# floor_graph.h (63 lines)
 
 Source: `patches/Accessibility/floor_graph.h`
 
@@ -10,4 +10,5 @@ The engine plans a long walk over an area's path points, and the mod's rooms, re
 
 - L21 `struct FloorGraph`
 - L28 `struct FloorBounds`: The part of the floor plan the grid is laid over.
-- L42 `FloorGraph BuildFloorGraph(const FloorQuery& q, const FloorBounds& bounds, int maxNodes)`: One node in every grid cell that holds a spot a creature can stand on, as near to the cell's middle as the floor allows, and an edge between the nodes of two neighbouring cells (the diagonal ones too) that a creature ...
+- L36 `struct Doorway`: A door a creature passes through.
+- L58 `FloorGraph BuildFloorGraph(const FloorQuery& shut, const FloorQuery& open, const FloorBounds& bounds, int maxNodes, const std::vector<Doorway>& doors)`: One node in every grid cell that holds a spot a creature can stand on, as near to the cell's middle as the floor allows, and an edge between the nodes of two neighbouring cells (the diagonal ones too) that a creature ...

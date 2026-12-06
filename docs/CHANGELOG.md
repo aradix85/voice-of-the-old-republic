@@ -1374,8 +1374,11 @@ witnesses are at the declarations.
   point in every cell of a few metres with room to stand, joined where a
   creature walks straight from one to the next, and builds its rooms, exits
   and routes on that. A door that is set dressing counts as a wall in it, so
-  a side room shut that way reads as out of reach. On the landing pad the
-  graph has 211 points, and one Enter walked 110 metres across the area in
+  a side room shut that way reads as out of reach. A real door is crossed by
+  one link through its middle, as a path file crosses it, so the rooms on
+  either side name it as an exit: on the landing pad "Exits: East, Swoop
+  Garage Southeast, Transition West to Ebon Hawk". The graph there has some
+  two hundred points, and one Enter walked 110 metres across the area in
   steps.
 - What lies behind a door is a place of its own whatever its shape. A room
   with one path point whose floor runs on past that point was kept for
